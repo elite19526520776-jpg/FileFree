@@ -1,13 +1,13 @@
 # Contributing
 
-Use Node.js 22.12+ (22.x LTS) or 24+, and npm. Run `npm ci` from the project root.
+Use Node.js 22.13+ (22.x LTS) or 24+, and npm. Run `npm ci` from the project root.
 
 ```sh
 npm run dev
 npm run lint
 npm run typecheck
 npm run test:coverage
-npx playwright install chromium
+npx playwright install chromium webkit
 npm run test:e2e
 ```
 

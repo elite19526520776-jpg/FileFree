@@ -20,7 +20,7 @@ function Hero({ t, language }: { t: Translate; language: Language }) {
       <div className="local-pill"><LockKeyhole size={14} />{t('local')}</div>
       <h1 id="hero-title">{t('heroTitle')}</h1>
       <p>{t('heroDescription')}</p>
-      <a className="button primary" href="#tools">{t('browse')} <ArrowDown size={17} /></a>
+      <a className="button secondary" href="#tools">{t('browse')} <ArrowDown size={17} /></a>
     </div>
     <Suspense fallback={<p className="empty" role="status">{t('preparing')}</p>}>
       <Workbench tool={tools[0]} t={t} language={language} compact />

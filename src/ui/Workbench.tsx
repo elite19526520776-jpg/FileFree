@@ -187,7 +187,7 @@ export default function Workbench({ tool, t, language, compact = false }: {
             {[50, 100, 200, 500].map(value => <button type="button" key={value} aria-pressed={Number(target) === value}
               onClick={() => setTarget(String(value))}>{value} KB</button>)}
           </div>
-          <p className="hint">{t('targetHelp')}</p>
+          <p className="hint">{t(compact ? 'quickTargetHelp' : 'targetHelp')}</p>
         </fieldset>}
         {(tool.id === 'split' || tool.id === 'pdfImage') && <fieldset disabled={busy || !pages.length}>
           <legend>{t('pageRange')}</legend>
