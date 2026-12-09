@@ -3,6 +3,7 @@ import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Plugin } from 'vite';
 import { writeNotices } from './notices.ts';
+import { copyPdfAssets } from './pdf-assets.ts';
 
 export function offline(): Plugin {
   let output: string;
@@ -26,6 +27,7 @@ export function offline(): Plugin {
     },
     async closeBundle() {
       await writeNotices(root, output);
+      await copyPdfAssets(root, output);
       const code = await readFile(new URL('./sw.js', import.meta.url), 'utf8');
       const files = (await readdir(output, { recursive: true, withFileTypes: true }))
         .filter(item => item.isFile() && item.name !== 'sw.js')
@@ -34,7 +36,9 @@ export function offline(): Plugin {
       const hash = createHash('sha256').update(code);
       for (const file of files) hash.update(file).update(await readFile(join(output, file)));
       const worker = code.replace("'__REVISION__'", JSON.stringify(hash.digest('hex').slice(0, 16)))
-        .replace('["__ASSETS__"]', JSON.stringify(files));
+        .replace('["__ASSETS__"]', JSON.stringify(files))
+        .replace('["__OPTIONAL__"]', JSON.stringify(files.filter(file =>
+          file.startsWith('pdf-assets/') || /^assets\/pdf(?:\.worker)?\.min-.*\.mjs$/.test(file))));
       await writeFile(join(output, 'sw.js'), worker);
     },
   };

@@ -1,7 +1,7 @@
-import { useRef, useState } from 'react';
+import { lazy, Suspense, useRef, useState } from 'react';
 import type { ChangeEvent } from 'react';
 import {
-  ArrowDown, ArrowLeft, ArrowUp, FileUp, LockKeyhole, RotateCw, UploadCloud,
+  ArrowLeft, FileUp, LockKeyhole, UploadCloud,
 } from 'lucide-react';
 import { errorCode, fail } from '../core/errors';
 import type { ImageOptions, Region } from '../core/image-plan';
@@ -13,10 +13,11 @@ import type { Language, Translate } from '../i18n';
 import { description, isImageTool } from '../tools';
 import type { Tool } from '../tools';
 import type { Output } from '../work/protocol';
-import { download, FileList, move, Results, useObjectUrl } from './files';
+import { download, FileList, Results, useObjectUrl } from './files';
 import Redaction from './Redaction';
 import { useJob } from './useJob';
 
+const PdfPages = lazy(() => import('./PdfPages'));
 const mimeOptions = ['image/jpeg', 'image/png', 'image/webp'] as const;
 const mimeLabels = ['jpeg', 'png', 'webp'] as const;
 const accepts = { image: '.jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp', pdf: '.pdf,application/pdf', any: undefined };
@@ -190,18 +191,9 @@ export default function Workbench({ tool, t, language, compact = false }: {
         </fieldset>}
         {tool.id === 'organize' && <fieldset disabled={busy}>
           <legend>{t('pageSettings')}</legend>
-          {pages.length ? <ol className="rows page-rows">
-            {pages.map((page, index) => <li key={page.index}>
-              <div className="row-label"><strong>{t('page')} {page.index + 1}</strong><small>{page.turn}°</small></div>
-              <button type="button" className="icon-button" aria-label={t('earlier') + ' ' + t('page') + ' ' + (page.index + 1)}
-                disabled={index === 0} onClick={() => setPages(move(pages, index, -1))}><ArrowUp size={17} /></button>
-              <button type="button" className="icon-button" aria-label={t('later') + ' ' + t('page') + ' ' + (page.index + 1)}
-                disabled={index === pages.length - 1} onClick={() => setPages(move(pages, index, 1))}><ArrowDown size={17} /></button>
-              <button type="button" className="icon-button" aria-label={t('rotate') + ' ' + t('page') + ' ' + (page.index + 1)}
-                onClick={() => setPages(pages.map((item, at) => at === index ?
-                  { ...item, turn: ((item.turn + 90) % 360) as PageEdit['turn'] } : item))}><RotateCw size={17} /></button>
-            </li>)}
-          </ol> : <p className="hint">{t('needPages')}</p>}
+          {files[0] && pages.length ? <Suspense fallback={<p className="hint" role="status">{t('preparing')}</p>}>
+            <PdfPages file={files[0]} pages={pages} change={setPages} disabled={busy} t={t} />
+          </Suspense> : <p className="hint">{t('needPages')}</p>}
         </fieldset>}
         {tool.id === 'redact' && !regions.length && <p className="hint">{t('needRegion')}</p>}
         <div className="job-controls">

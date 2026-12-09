@@ -180,12 +180,23 @@
 .rows > li:last-child { border-bottom: none; }
 .row-label { display: grid; flex: 1; min-width: 0; overflow-wrap: anywhere; margin-inline: 5px; font-size: 13px; }
 .page-rows { max-height: 310px; overflow-y: auto; }
+.pdf-pages .icon-button { min-width: 32px; }
+.pdf-pages .pdf-grip { touch-action: none; cursor: grab; }
+.pdf-pages .pdf-dragged { opacity: .58; }
+.pdf-pages .pdf-destination { background: var(--badge); }
+.pdf-thumb { display: grid; place-items: center; width: 44px; height: 52px; flex: 0 0 auto; background: var(--soft); border: 1px solid var(--line); border-radius: 5px; }
+.pdf-thumb canvas { max-width: 100%; max-height: 100%; }
+.pdf-preview { margin-top: 9px; border-radius: 8px; overflow: hidden; background: var(--soft); }
+.pdf-preview figcaption { display: flex; align-items: center; justify-content: space-between; padding: 2px 7px; }
+.pdf-preview canvas { max-width: 100%; max-height: 460px; margin-inline: auto; object-fit: contain; }
 .muted, .hint { color: var(--muted); }
 .hint { margin: 3px 0 9px; font-size: 13px; }
 fieldset { min-width: 0; }
 fieldset legend { margin-bottom: 12px; }
 .panel label { display: block; font-size: 14px; font-weight: 670; }
 .panel input:not([type=checkbox]), .panel select { display: block; width: 100%; min-height: 42px; border-radius: 8px; margin-top: 4px; margin-bottom: 7px; background: var(--canvas); color: var(--ink); border: 1px solid var(--line); padding: 7px; }
+.panel input.file-input { @apply sr-only; }
+@media (pointer: coarse) { .panel input:not([type=range]), .panel select, .search-box input { font-size: 16px; } }
 .panel input[type=range] { padding: 0; min-height: 39px; border: none; background: transparent; accent-color: var(--green); }
 .panel label.checkbox { @apply flex items-center; min-height: 39px; gap: 8px; }
 .panel input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--green); }
@@ -195,8 +206,6 @@ fieldset legend { margin-bottom: 12px; }
 .job-status, .warning { width: 100%; font-size: 14px; }
 .job-status:empty { display: none; }
 .job-status progress { display: block; width: 100%; margin-top: 4px; accent-color: var(--green); }
-.panel input.file-input { @apply sr-only; }
-@media (pointer: coarse) { .panel input:not([type=range]), .panel select, .search-box input { font-size: 16px; } }
 .warning { background: var(--warning-bg); color: var(--warning); border-radius: 7px; padding: 7px 9px; }
 .success { color: var(--green); }
 .local-hint { @apply flex items-center; gap: 6px; color: var(--muted); font-size: 13px; margin-top: 12px; }

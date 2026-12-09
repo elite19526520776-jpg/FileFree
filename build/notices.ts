@@ -3,13 +3,14 @@ import { join } from 'node:path';
 
 // Build tools whose code is also emitted into the browser bundle.
 const buildRuntime = new Set(['node_modules/vite', 'node_modules/rolldown', 'node_modules/tailwindcss']);
-const compatible = new Set(['MIT', 'ISC', '(MIT AND Zlib)', '0BSD']);
-type Package = { dev?: boolean; version: string; license?: string };
+const compatible = new Set(['MIT', 'ISC', '(MIT AND Zlib)', '0BSD', 'Apache-2.0']);
+type Package = { dev?: boolean; optional?: boolean; version: string; license?: string };
 
 export async function writeNotices(root: string, output: string) {
   const lock = JSON.parse(await readFile(join(root, 'package-lock.json'), 'utf8')) as { packages: Record<string, Package> };
   const entries = await Promise.all(Object.entries(lock.packages)
-    .filter(([path, item]) => path && (!item.dev || buildRuntime.has(path)))
+    .filter(([path, item]) => path && (!item.dev || buildRuntime.has(path)) &&
+      !(item.optional && path.startsWith('node_modules/@napi-rs/canvas')))
     .map(async ([path, item]) => {
       const dir = join(root, path);
       const files = (await readdir(dir)).filter(file => /^(licen[cs]e|notice|copyright|third-party)/i.test(file)).sort();

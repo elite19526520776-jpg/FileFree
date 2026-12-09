@@ -1,12 +1,14 @@
 const prefix = 'filefree:' + self.registration.scope + ':';
 const cacheName = prefix + '__REVISION__';
 const assets = ["__ASSETS__"];
-const index = new URL('index.html', self.registration.scope).href;
+const optional = new Set(["__OPTIONAL__"].map(asset => new URL(asset, self.registration.scope).href));
 const known = new Set(assets.map(asset => new URL(asset, self.registration.scope).href));
+const directories = new Map([...known].filter(url => url.endsWith('/index.html'))
+  .map(url => [url.slice(0, -'index.html'.length), url]));
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(
-    [...known].map(url => new Request(url, { cache: 'reload' })),
+    [...known].filter(url => !optional.has(url)).map(url => new Request(url, { cache: 'reload' })),
   )));
 });
 
@@ -22,11 +24,19 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   const { url, method, mode } = event.request;
   const address = new URL(url);
-  const home = address.origin + address.pathname === index ||
-    address.origin + address.pathname === self.registration.scope;
-  if (method !== 'GET' || (!known.has(url) && !(mode === 'navigate' && home))) return;
+  const clean = address.origin + address.pathname;
+  const directory = clean.endsWith('/') ? clean : clean + '/';
+  const route = mode === 'navigate' ? directories.get(directory) ??
+    (clean.endsWith('/index.html') && known.has(clean) ? clean : undefined) : undefined;
+  if (method !== 'GET' || (!known.has(url) && !route)) return;
   event.respondWith((async () => {
     const cache = await caches.open(cacheName);
-    return await cache.match(mode === 'navigate' && home ? index : url) ?? fetch(event.request);
+    const cached = await cache.match(route ?? url);
+    if (cached) return cached;
+    const fresh = await fetch(event.request);
+    if (fresh.ok && optional.has(url)) {
+      try { await cache.put(url, fresh.clone()); } catch { /* Cache storage may be full. */ }
+    }
+    return fresh;
   })());
 });
