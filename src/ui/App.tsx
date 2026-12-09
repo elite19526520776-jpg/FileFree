@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import {
-  Archive, ArrowDown, ArrowRight, Check, ChevronDown, FileStack, Files, GitFork, Globe2,
-  Image as ImageIcon, LockKeyhole, Search, ShieldCheck, SunMoon, Wifi, X,
+  ArrowDown, ArrowRight, ChevronDown, Files, GitFork, Globe2,
+  LockKeyhole, Search, ShieldCheck, SunMoon, Wifi, X,
 } from 'lucide-react';
 import { browserLanguage, dictionary, preference, savePreference } from '../i18n';
 import type { Language, Theme, Translate } from '../i18n';
@@ -12,7 +12,7 @@ const Workbench = lazy(() => import('./Workbench'));
 type Category = (typeof categories)[number];
 const repository = /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/?$/.test(__REPO_URL__) ? __REPO_URL__ : '';
 
-function Hero({ t }: { t: Translate }) {
+function Hero({ t, language }: { t: Translate; language: Language }) {
   return <section className="hero" aria-labelledby="hero-title">
     <div className="hero-copy">
       <div className="local-pill"><LockKeyhole size={14} />{t('local')}</div>
@@ -20,17 +20,9 @@ function Hero({ t }: { t: Translate }) {
       <p>{t('heroDescription')}</p>
       <a className="button primary" href="#tools">{t('browse')} <ArrowDown size={17} /></a>
     </div>
-    <div className="hero-art" aria-hidden="true">
-      <div className="desk">
-        <div className="desk-head"><Files size={17} />{t('artTitle')}<span className="desk-dots">···</span></div>
-        <div className="desk-items">
-          <div><ImageIcon /><span>{t('artImage')}</span></div>
-          <div><FileStack /><span>{t('artPdf')}</span></div>
-          <div><Archive /><span>{t('artZip')}</span></div>
-        </div>
-        <div className="desk-status"><span><Check size={13} /></span>{t('artStatus')}<LockKeyhole size={14} /></div>
-      </div>
-    </div>
+    <Suspense fallback={<p className="empty" role="status">{t('preparing')}</p>}>
+      <Workbench tool={tools[0]} t={t} language={language} compact />
+    </Suspense>
   </section>;
 }
 
@@ -43,7 +35,7 @@ function Home({ t, language }: { t: Translate; language: Language }) {
       .some(text => text.toLocaleLowerCase(language).includes(filter)));
 
   return <>
-    <Hero t={t} />
+    <Hero t={t} language={language} />
     <section id="tools" className="tool-directory" aria-labelledby="tools-title">
       <div className="directory-heading">
         <div><h2 id="tools-title">{t('toolsTitle')}</h2><p>{t('toolsIntro')}</p></div>

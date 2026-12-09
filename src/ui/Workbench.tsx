@@ -21,7 +21,9 @@ const mimeOptions = ['image/jpeg', 'image/png', 'image/webp'] as const;
 const mimeLabels = ['jpeg', 'png', 'webp'] as const;
 const accepts = { image: '.jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp', pdf: '.pdf,application/pdf', any: undefined };
 
-export default function Workbench({ tool, t, language }: { tool: Tool; t: Translate; language: Language }) {
+export default function Workbench({ tool, t, language, compact = false }: {
+  tool: Tool; t: Translate; language: Language; compact?: boolean;
+}) {
   const single = 'single' in tool;
   const [files, setFiles] = useState<File[]>([]);
   const [dragging, setDragging] = useState(false);
@@ -34,7 +36,7 @@ export default function Workbench({ tool, t, language }: { tool: Tool; t: Transl
   const [quality, setQuality] = useState('85');
   const [width, setWidth] = useState('');
   const [height, setHeight] = useState('');
-  const [target, setTarget] = useState('');
+  const [target, setTarget] = useState(compact ? '100' : '');
   const [regions, setRegions] = useState<Region[]>([]);
   const input = useRef<HTMLInputElement>(null);
   const runner = useJob();
@@ -82,6 +84,10 @@ export default function Workbench({ tool, t, language }: { tool: Tool; t: Transl
   function process() {
     const file = files[0];
     if (missing || !file || busy) return;
+    if (compact && (!Number.isFinite(Number(target)) || Number(target) < 0.001)) {
+      runner.setError('settings');
+      return;
+    }
     setResults([]);
     const receive = (outputs: Output[]) => { setResults(outputs); };
     if (imageSettings) {
@@ -116,12 +122,14 @@ export default function Workbench({ tool, t, language }: { tool: Tool; t: Transl
   }
 
   const generalImage = imageSettings && tool.id !== 'metadata' && tool.id !== 'redact';
-  return <article className="workbench">
+  return <article className={compact ? 'workbench quick-compress' : 'workbench'}>
+    {compact ? <h2>{t('quickCompress')}</h2> : <>
     <a href="#tools" className="back"><ArrowLeft size={17} />{t('back')}</a>
     <div className="work-heading">
       <div className={'tool-icon ' + tool.category}><tool.icon aria-hidden="true" size={26} /></div>
       <div><h1>{t(tool.id)}</h1><p>{t(description(tool))}</p></div>
     </div>
+    </>}
     <div className="work-grid">
       <div className="panel work-files">
         <div className={'drop-zone' + (dragging ? ' dragging' : '')}
@@ -146,6 +154,7 @@ export default function Workbench({ tool, t, language }: { tool: Tool; t: Transl
       </div>
       <div className="panel work-settings">
         {generalImage && <fieldset disabled={busy}>
+          {!compact && <>
           <legend>{t('settingImage')}</legend>
           <label>{t('format')}<select value={format} onChange={event => setFormat(event.target.value as ImageFormat | '')}>
             <option value="">{t('keep')}</option>
@@ -160,10 +169,11 @@ export default function Workbench({ tool, t, language }: { tool: Tool; t: Transl
             <label>{t('height')}<input type="number" min={1} max={8192} placeholder={t('auto')} value={height} onChange={event => setHeight(event.target.value)} /></label>
           </div>
           <p className="hint">{t('dimensionsHelp')}</p>
+          </>}
           <label>{t('target')}<input type="number" min={0.001} step="any" placeholder={t('auto')} value={target}
             onChange={event => setTarget(event.target.value)} /></label>
           <div className="presets">
-            {[100, 200, 500].map(value => <button type="button" key={value} aria-pressed={Number(target) === value}
+            {[50, 100, 200, 500].map(value => <button type="button" key={value} aria-pressed={Number(target) === value}
               onClick={() => setTarget(String(value))}>{value} KB</button>)}
           </div>
           <p className="hint">{t('targetHelp')}</p>
@@ -191,7 +201,7 @@ export default function Workbench({ tool, t, language }: { tool: Tool; t: Transl
         </fieldset>}
         {tool.id === 'redact' && !regions.length && <p className="hint">{t('needRegion')}</p>}
         <div className="job-controls">
-          <button className="button primary" disabled={busy || missing} onClick={process}>{t('run')}</button>
+          <button className="button primary" disabled={busy || missing} onClick={process}>{t(compact ? 'compress' : 'run')}</button>
           {busy && <button className="button secondary" onClick={runner.stop}>{t('cancel')}</button>}
           <div className="job-status" role="status">
             {runner.busy && <>
@@ -202,7 +212,7 @@ export default function Workbench({ tool, t, language }: { tool: Tool; t: Transl
           </div>
           {runner.error && <p className="warning" role="alert">{t(runner.error === 'pdf' ? 'pdfError' : runner.error)}</p>}
         </div>
-        <p className="local-hint"><LockKeyhole size={15} aria-hidden="true" />{t('local')}</p>
+        {!compact && <p className="local-hint"><LockKeyhole size={15} aria-hidden="true" />{t('local')}</p>}
       </div>
     </div>
     {results.length > 0 && <Results outputs={results} t={t} language={language} disabled={busy} zip={() => {
