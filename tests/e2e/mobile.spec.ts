@@ -23,6 +23,10 @@ test('opens the native file chooser, respects photo orientation and downloads th
 test('falls back to HTML canvas, preserves PNG alpha and revokes preview URLs when cleared', async ({ page }) => {
   await page.addInitScript(() => {
     window.Worker = class { constructor() { throw new Error('Worker unavailable'); } } as unknown as typeof Worker;
+    const revoked: string[] = [];
+    Reflect.set(window, 'revokedFileFreeUrls', revoked);
+    const revoke = URL.revokeObjectURL.bind(URL);
+    URL.revokeObjectURL = address => { revoked.push(address); revoke(address); };
   });
   await page.goto('./#tool/convert');
   const png = await page.evaluate(() => {
@@ -41,12 +45,12 @@ test('falls back to HTML canvas, preserves PNG alpha and revokes preview URLs wh
   const url = await after.getAttribute('src');
   await page.getByRole('button', { name: 'Clear files' }).click();
   await expect(after).toHaveCount(0);
-  await expect.poll(() => page.evaluate(async address => {
-    try { await fetch(address!); return false; } catch { return true; }
-  }, url)).toBe(true);
+  expect(url).toMatch(/^blob:/);
+  await expect.poll(() => page.evaluate(address =>
+    (Reflect.get(window, 'revokedFileFreeUrls') as string[]).includes(address!), url)).toBe(true);
 });
 
-test('rejects oversized declared image dimensions before decoding', async ({ page }) => {
+test('rejects oversized image dimensions and file bytes before decoding', async ({ page }) => {
   await page.goto('./#tool/compress');
   const png = await photo(page);
   png.writeUInt32BE(9000, 16);
@@ -54,4 +58,7 @@ test('rejects oversized declared image dimensions before decoding', async ({ pag
   await page.getByRole('button', { name: 'Process files' }).click();
   await expect(page.getByRole('alert')).toHaveText(/8,192 pixels/);
   await expect(page.getByRole('button', { name: 'Download', exact: true })).toHaveCount(0);
+  const file = Buffer.alloc(24 * 1024 * 1024 + 1);
+  await page.locator('input[type=file]').setInputFiles({ name: 'large.png', mimeType: 'image/png', buffer: file });
+  await expect(page.getByRole('alert')).toHaveText(/exceeds the size limit/);
 });

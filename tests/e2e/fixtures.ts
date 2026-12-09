@@ -44,7 +44,9 @@ export async function output(page: Page, button = 'Download') {
 export async function pixels(page: Page, buffer: Buffer, type: string, x: number, y: number) {
   return page.evaluate(async ({ base64, type, x, y }) => {
     const bitmap = await createImageBitmap(new Blob([Uint8Array.from(atob(base64), c => c.charCodeAt(0))], { type }));
-    const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+    const canvas = document.createElement('canvas');
+    canvas.width = bitmap.width;
+    canvas.height = bitmap.height;
     const context = canvas.getContext('2d')!;
     context.drawImage(bitmap, 0, 0);
     bitmap.close();
