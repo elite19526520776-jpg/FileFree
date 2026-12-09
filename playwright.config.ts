@@ -15,7 +15,7 @@ export default defineConfig({
   ],
   webServer: {
     command: 'npm run build && npm run preview -- --host 127.0.0.1 --port 4173 --strictPort',
-    env: { BASE_PATH: '/filefree/', VITE_GITHUB_URL: 'https://github.com/example/filefree' },
+    env: { BASE_PATH: '/filefree/', SITE_URL: 'https://example.org/filefree/', VITE_GITHUB_URL: 'https://github.com/example/filefree' },
     url: baseURL,
     timeout: 120_000,
     reuseExistingServer: false,

@@ -4,15 +4,18 @@ import { join } from 'node:path';
 import type { Plugin } from 'vite';
 import { writeNotices } from './notices.ts';
 import { copyPdfAssets } from './pdf-assets.ts';
+import { writeStaticPages } from './static-pages.ts';
 
 export function offline(): Plugin {
   let output: string;
   let root: string;
+  let base: string;
   return {
     name: 'filefree-offline',
     apply: 'build',
     configResolved(config) {
       root = config.root;
+      base = config.base;
       output = join(root, config.build.outDir);
     },
     transformIndexHtml() {
@@ -26,6 +29,7 @@ export function offline(): Plugin {
       }];
     },
     async closeBundle() {
+      await writeStaticPages(output, base);
       await writeNotices(root, output);
       await copyPdfAssets(root, output);
       const code = await readFile(new URL('./sw.js', import.meta.url), 'utf8');

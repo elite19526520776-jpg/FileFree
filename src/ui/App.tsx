@@ -1,16 +1,18 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import {
-  ArrowDown, ArrowRight, ChevronDown, Files, GitFork, Globe2,
+  ArrowDown, ArrowRight, ChevronDown, Files, GitFork, Globe2, MessageSquare,
   LockKeyhole, Search, ShieldCheck, SunMoon, Wifi, X,
 } from 'lucide-react';
 import { browserLanguage, dictionary, preference, savePreference } from '../i18n';
 import type { Language, Theme, Translate } from '../i18n';
 import { categories, description, tools } from '../tools';
 import { useOffline } from './useOffline';
+import { toolPath } from '../routes';
 
 const Workbench = lazy(() => import('./Workbench'));
 type Category = (typeof categories)[number];
-const repository = /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/?$/.test(__REPO_URL__) ? __REPO_URL__ : '';
+const base = import.meta.env.BASE_URL;
+const repository = /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/?$/.test(__REPO_URL__) ? __REPO_URL__.replace(/\/$/, '') : '';
 
 function Hero({ t, language }: { t: Translate; language: Language }) {
   return <section className="hero" aria-labelledby="hero-title">
@@ -50,7 +52,7 @@ function Home({ t, language }: { t: Translate; language: Language }) {
       </div>
       {visible.length ? <ul className="tool-grid">
         {visible.map(tool => <li key={tool.id}>
-          <a className="tool-card" href={'#tool/' + tool.id}>
+          <a className="tool-card" href={base + toolPath(tool.id)}>
             <div className={'tool-icon ' + tool.category}><tool.icon size={22} aria-hidden="true" /></div>
             <div className="tool-card-copy"><h3>{t(tool.id)}</h3><p>{t(description(tool))}</p></div>
             <ArrowRight className="tool-arrow" size={17} aria-hidden="true" />
@@ -79,7 +81,8 @@ export default function App() {
   const main = useRef<HTMLElement>(null);
   const offline = useOffline();
   const t: Translate = key => dictionary[language][key];
-  const tool = tools.find(item => hash === '#tool/' + item.id);
+  const path = window.location.pathname.replace(/\/index\.html$/, '/').replace(/\/?$/, '/');
+  const tool = tools.find(item => hash === '#tool/' + item.id || path === base + toolPath(item.id));
 
   useEffect(() => {
     document.documentElement.lang = language;
@@ -105,8 +108,8 @@ export default function App() {
     <a href="#main" className="skip" onClick={event => { event.preventDefault(); main.current?.focus(); }}>{t('skip')}</a>
     <header className="site-header">
       <div className="container header-inner">
-        <a className="brand" href="#" aria-label="FileFree"><span><Files size={20} /></span>FileFree</a>
-        <nav className="header-nav" aria-label={t('navTools')}><a href="#tools">{t('navTools')}</a><a href="#privacy">{t('navPrivacy')}</a></nav>
+        <a className="brand" href={base} aria-label="FileFree"><span><Files size={20} /></span>FileFree</a>
+        <nav className="header-nav" aria-label={t('navTools')}><a href={base + '#tools'}>{t('navTools')}</a><a href={base + '#privacy'}>{t('navPrivacy')}</a></nav>
         <div className="header-actions">
           {repository && <a className="icon-button github" href={repository} aria-label={t('github')}><GitFork size={20} /></a>}
           <label className="preference" title={t('language')}><Globe2 size={17} aria-hidden="true" />
@@ -133,6 +136,9 @@ export default function App() {
         <span>{t('openSource')}</span>
         {repository ? <a href={repository}><GitFork size={16} />{t('github')}</a> :
           <span title={t('sourcePending')}><GitFork size={16} aria-hidden="true" />{t('sourcePending')}</span>}
+        <a href={(repository || 'https://github.com/elite19526520776-jpg/FileFree') + '/issues'}>
+          <MessageSquare size={16} aria-hidden="true" />{t('feedback')}
+        </a>
         <div className="footer-status">
           <span role="status"><Wifi size={16} aria-hidden="true" />{t(offline.status === 'ready' ? 'offlineReady' :
             offline.status === 'pending' ? 'offlinePending' : 'offlineUnavailable')}</span>

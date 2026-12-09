@@ -1,26 +1,42 @@
-name: Bug report
-description: Report a reproducible problem in FileFree
+name: Bug report / 问题报告
+description: Report a reproducible FileFree problem / 报告可复现的问题
 title: "[Bug] "
 body:
   - type: markdown
     attributes:
-      value: Please use generated fixtures. Do not attach private files or security reports.
+      value: Use synthetic fixtures and avoid uploading private files or logs. 请使用合成样本，勿上传私人文件或日志。
   - type: input
     id: environment
     attributes:
-      label: FileFree version, browser and operating system
+      label: FileFree version, browser version and device / 版本、浏览器和设备
+      placeholder: v0.2.0, Safari 18, iPhone 15
+    validations:
+      required: true
+  - type: input
+    id: tool
+    attributes:
+      label: Tool, input format and approximate size / 工具、输入格式及大致大小
+    validations:
+      required: true
+  - type: dropdown
+    id: connection
+    attributes:
+      label: Connection state / 网络状态
+      options:
+        - Online / 在线
+        - Offline / 离线
+        - Unsure / 不确定
     validations:
       required: true
   - type: textarea
     id: steps
     attributes:
-      label: Steps to reproduce
-      description: Include tool, format, approximate size and settings.
+      label: Steps, input settings and exact error text / 步骤、设置及报错文案
     validations:
       required: true
   - type: textarea
     id: behavior
     attributes:
-      label: Expected and observed behavior
+      label: Expected and observed behavior / 预期和实际表现
     validations:
       required: true

@@ -29,8 +29,8 @@ export default function Workbench({ tool, t, language, compact = false }: {
   const [files, setFiles] = useState<File[]>([]);
   const [dragging, setDragging] = useState(false);
   const [results, setResults] = useState<Output[]>([]);
-  const [preview, setPreview] = useState<Blob>();
   const [archive, setArchive] = useState<Output>();
+  const [preview, setPreview] = useState<Blob>();
   const [pages, setPages] = useState<PageEdit[]>([]);
   const [range, setRange] = useState('');
   const [split, setSplit] = useState(false);
@@ -62,8 +62,8 @@ export default function Workbench({ tool, t, language, compact = false }: {
     }
     setFiles(next);
     setResults([]);
-    setPreview(undefined);
     setArchive(undefined);
+    setPreview(undefined);
     setRegions([]);
     setPages([]);
     setRange('');
@@ -92,8 +92,8 @@ export default function Workbench({ tool, t, language, compact = false }: {
       return;
     }
     setResults([]);
-    const receive = (outputs: Output[]) => { setResults(outputs); };
     setArchive(undefined);
+    const receive = (outputs: Output[]) => { setResults(outputs); };
     if (imageSettings) {
       const options: ImageOptions = {
         format: format || undefined,
@@ -128,7 +128,7 @@ export default function Workbench({ tool, t, language, compact = false }: {
   const generalImage = imageSettings && tool.id !== 'metadata' && tool.id !== 'redact';
   return <article className={compact ? 'workbench quick-compress' : 'workbench'}>
     {compact ? <h2>{t('quickCompress')}</h2> : <>
-    <a href="#tools" className="back"><ArrowLeft size={17} />{t('back')}</a>
+    <a href={import.meta.env.BASE_URL + '#tools'} className="back"><ArrowLeft size={17} />{t('back')}</a>
     <div className="work-heading">
       <div className={'tool-icon ' + tool.category}><tool.icon aria-hidden="true" size={26} /></div>
       <div><h1>{t(tool.id)}</h1><p>{t(description(tool))}</p></div>
