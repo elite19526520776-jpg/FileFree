@@ -34,6 +34,8 @@ export default function Workbench({ tool, t, language, compact = false }: {
   const [pages, setPages] = useState<PageEdit[]>([]);
   const [range, setRange] = useState('');
   const [split, setSplit] = useState(false);
+  const [pdfFormat, setPdfFormat] = useState<'image/jpeg' | 'image/png'>('image/png');
+  const [pdfEdge, setPdfEdge] = useState(1440);
   const [format, setFormat] = useState<ImageFormat | ''>(tool.id === 'convert' ? 'image/jpeg' : '');
   const [quality, setQuality] = useState('85');
   const [width, setWidth] = useState('');
@@ -69,7 +71,7 @@ export default function Workbench({ tool, t, language, compact = false }: {
     setRange('');
     const file = next[0];
     if (!file) return;
-    if (tool.id === 'organize' || tool.id === 'split') {
+    if (tool.id === 'organize' || tool.id === 'split' || tool.id === 'pdfImage') {
       void runner.start({ kind: 'inspect', file }, 'preparing', count => {
         setPages(Array.from({ length: count }, (_, index) => ({ index, turn: 0 })));
         setRange(count > 1 ? '1-' + count : '1');
@@ -80,7 +82,7 @@ export default function Workbench({ tool, t, language, compact = false }: {
   }
 
   const imageSettings = isImageTool(tool);
-  const requirePages = tool.id === 'split' || tool.id === 'organize';
+  const requirePages = tool.id === 'split' || tool.id === 'organize' || tool.id === 'pdfImage';
   const missing = !files.length || (tool.id === 'merge' && files.length < 2) ||
     (requirePages && !pages.length) || (tool.id === 'redact' && (!url || !regions.length));
 
@@ -107,11 +109,15 @@ export default function Workbench({ tool, t, language, compact = false }: {
       void runner.start({ kind: 'image', files, options }, 'working', receive);
     } else if (tool.id === 'organize') {
       void runner.start({ kind: 'organize', file, pages }, 'working', receive);
-    } else if (tool.id === 'split') {
+    } else if (tool.id === 'split' || tool.id === 'pdfImage') {
       const normalized = range.replace(/[–—]/g, '-');
       try { parsePages(normalized, pages.length); }
       catch (error) { runner.setError(errorCode(error)); return; }
-      void runner.start({ kind: split ? 'split' : 'extract', file, range: normalized }, 'working', receive);
+      if (tool.id === 'pdfImage') {
+        void runner.start({ kind: 'pdfImage', file, range: normalized, format: pdfFormat, edge: pdfEdge }, 'working', receive);
+      } else {
+        void runner.start({ kind: split ? 'split' : 'extract', file, range: normalized }, 'working', receive);
+      }
     } else if (tool.id === 'zip') {
       void runner.start({ kind: 'zip', files: files.map(blob => ({ name: blob.name, blob })), enforceInputLimits: true }, 'working', receive);
     } else if (tool.id === 'merge' || tool.id === 'photoPdf') {
@@ -183,11 +189,21 @@ export default function Workbench({ tool, t, language, compact = false }: {
           </div>
           <p className="hint">{t('targetHelp')}</p>
         </fieldset>}
-        {tool.id === 'split' && <fieldset disabled={busy || !pages.length}>
+        {(tool.id === 'split' || tool.id === 'pdfImage') && <fieldset disabled={busy || !pages.length}>
           <legend>{t('pageRange')}</legend>
           <label>{t('pageRange')}<input value={range} maxLength={2500} placeholder="1, 3-5" onChange={event => setRange(event.target.value)} /></label>
           <p className="hint">{t('rangeHelp')}</p>
-          <label className="checkbox"><input type="checkbox" checked={split} onChange={event => setSplit(event.target.checked)} />{t('splitEach')}</label>
+          {tool.id === 'split' ? <label className="checkbox"><input type="checkbox" checked={split}
+            onChange={event => setSplit(event.target.checked)} />{t('splitEach')}</label> : <>
+            <label>{t('format')}<select value={pdfFormat} onChange={event =>
+              setPdfFormat(event.target.value as 'image/png' | 'image/jpeg')}>
+              <option value="image/png">{t('png')}</option><option value="image/jpeg">{t('jpeg')}</option>
+            </select></label>
+            <label>{t('pdfImageResolution')}<select value={pdfEdge} onChange={event => setPdfEdge(Number(event.target.value))}>
+              {[720, 1440, 2400].map(edge => <option key={edge} value={edge}>{edge} px</option>)}
+            </select></label>
+            <p className="hint">{t('pdfImageHelp')}</p>
+          </>}
         </fieldset>}
         {tool.id === 'organize' && <fieldset disabled={busy}>
           <legend>{t('pageSettings')}</legend>

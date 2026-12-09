@@ -11,7 +11,7 @@ export default defineConfig({
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
     { name: 'mobile', use: { ...devices['Pixel 7'] } },
-    { name: 'iphone-webkit', testMatch: /(?:mobile|quick|pdf-preview)\.spec\.ts/, use: { ...devices['iPhone 15'] } },
+    { name: 'iphone-webkit', testMatch: /(?:mobile|quick|pdf-preview|pdf-export)\.spec\.ts/, use: { ...devices['iPhone 15'] } },
   ],
   webServer: {
     command: 'npm run build && npm run preview -- --host 127.0.0.1 --port 4173 --strictPort',

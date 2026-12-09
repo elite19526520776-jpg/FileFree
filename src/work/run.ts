@@ -1,7 +1,7 @@
 import { FileFreeError } from '../core/errors';
-import type { Job, JobResult, Reply } from './protocol';
+import type { Job, JobResult, Reply, WorkerJob } from './protocol';
 
-async function runWorker<T extends Job>(
+async function runWorker<T extends WorkerJob>(
   job: T, signal: AbortSignal, onProgress?: (done: number, total: number) => void,
 ): Promise<JobResult<T>> {
   return new Promise((resolve, reject) => {
@@ -36,8 +36,17 @@ async function runWorker<T extends Job>(
 export async function runJob<T extends Job>(
   job: T, signal: AbortSignal, progress?: (done: number, total: number) => void,
 ): Promise<JobResult<T>> {
+  if (job.kind === 'pdfImage') {
+    const { pdfToImages } = await import('../core/pdf-images');
+    try {
+      return await pdfToImages(job.file, job.range, job.format, job.edge, signal, progress) as JobResult<T>;
+    } catch (error) {
+      if (error instanceof FileFreeError || signal.aborted) throw error;
+      throw new FileFreeError(navigator.onLine ? 'pdf' : 'pdfAssets');
+    }
+  }
   try {
-    return await runWorker(job, signal, progress);
+    return await runWorker(job, signal, progress) as JobResult<T>;
   } catch (error) {
     signal.throwIfAborted();
     if (!(error instanceof FileFreeError) || !['unsupported', 'encode'].includes(error.code)) throw error;

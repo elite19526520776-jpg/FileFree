@@ -2,7 +2,7 @@ import { errorCode } from '../core/errors';
 import { previewImage, processImages } from './image-jobs';
 import { safeName, stem, zipFiles } from '../core/names';
 import { validateBatch } from '../core/validation';
-import type { Job, Reply } from './protocol';
+import type { Reply, WorkerJob } from './protocol';
 
 const scope = self as unknown as DedicatedWorkerGlobalScope;
 // pdf-lib diagnostics can quote parsed values. Keep parser diagnostics inside this job.
@@ -10,7 +10,7 @@ console.warn = () => { /* Worker replies contain only localized error codes. */ 
 const send = (result: Reply) => scope.postMessage(result);
 const progress = (done: number, total: number) => send({ kind: 'progress', done, total });
 
-async function run(job: Job) {
+async function run(job: WorkerJob) {
   switch (job.kind) {
     case 'preview': return previewImage(job.file);
     case 'image': return processImages(job, progress);
@@ -43,7 +43,7 @@ async function run(job: Job) {
   }
 }
 
-scope.onmessage = async (event: MessageEvent<Job>) => {
+scope.onmessage = async (event: MessageEvent<WorkerJob>) => {
   try {
     send({ kind: 'done', value: await run(event.data) });
   } catch (error) {

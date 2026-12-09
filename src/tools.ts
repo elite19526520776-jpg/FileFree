@@ -13,6 +13,7 @@ export const tools = [
   { id: 'resize', category: 'image', icon: Maximize, media: 'image' },
   { id: 'organize', category: 'pdf', icon: ListOrdered, media: 'pdf', single: true },
   { id: 'photoPdf', category: 'pdf', icon: Images, media: 'image' },
+  { id: 'pdfImage', category: 'pdf', icon: Images, media: 'pdf', single: true },
   { id: 'metadata', category: 'privacy', icon: Scan, media: 'image' },
   { id: 'redact', category: 'privacy', icon: RectangleEllipsis, media: 'image', single: true },
   { id: 'zip', category: 'archive', icon: Archive, media: 'any' },

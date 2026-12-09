@@ -20,7 +20,9 @@ export type Job =
   | { kind: 'inspect'; file: File }
   | { kind: 'extract' | 'split'; file: File; range: string }
   | { kind: 'organize'; file: File; pages: PageEdit[] }
+  | { kind: 'pdfImage'; file: File; range: string; format: 'image/jpeg' | 'image/png'; edge: number }
   | { kind: 'zip'; files: Output[]; enforceInputLimits?: boolean };
+export type WorkerJob = Exclude<Job, { kind: 'pdfImage' }>;
 export type JobResult<T extends Job> = T extends {kind: 'inspect'} ? number :
   T extends {kind: 'preview'} ? { blob: Blob; format: ImageFormat } : Output[];
 export type Reply =

@@ -8,6 +8,7 @@ export const toolPaths = {
   split: 'split-pdf',
   organize: 'organize-pdf',
   photoPdf: 'images-to-pdf',
+  pdfImage: 'pdf-to-image',
   metadata: 'remove-image-metadata',
   redact: 'redact-image',
   zip: 'create-zip',

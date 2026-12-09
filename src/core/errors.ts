@@ -1,5 +1,5 @@
 export type ErrorCode = 'empty' | 'type' | 'size' | 'pixels' | 'fallbackPixels' | 'count' | 'decode' |
-  'encode' | 'settings' | 'pages' | 'pdf' | 'unsupported' | 'timeout' | 'unknown';
+  'encode' | 'settings' | 'pages' | 'pdfExportLimit' | 'pdfAssets' | 'pdf' | 'unsupported' | 'timeout' | 'unknown';
 
 export class FileFreeError extends Error {
   constructor(public readonly code: ErrorCode) {
