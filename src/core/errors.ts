@@ -1,4 +1,4 @@
-export type ErrorCode = 'empty' | 'type' | 'size' | 'pixels' | 'count' | 'decode' |
+export type ErrorCode = 'empty' | 'type' | 'size' | 'pixels' | 'fallbackPixels' | 'count' | 'decode' |
   'encode' | 'settings' | 'pages' | 'pdf' | 'unsupported' | 'timeout' | 'unknown';
 
 export class FileFreeError extends Error {

@@ -29,6 +29,7 @@ export default function Workbench({ tool, t, language, compact = false }: {
   const [dragging, setDragging] = useState(false);
   const [results, setResults] = useState<Output[]>([]);
   const [preview, setPreview] = useState<Blob>();
+  const [archive, setArchive] = useState<Output>();
   const [pages, setPages] = useState<PageEdit[]>([]);
   const [range, setRange] = useState('');
   const [split, setSplit] = useState(false);
@@ -61,6 +62,7 @@ export default function Workbench({ tool, t, language, compact = false }: {
     setFiles(next);
     setResults([]);
     setPreview(undefined);
+    setArchive(undefined);
     setRegions([]);
     setPages([]);
     setRange('');
@@ -90,6 +92,7 @@ export default function Workbench({ tool, t, language, compact = false }: {
     }
     setResults([]);
     const receive = (outputs: Output[]) => { setResults(outputs); };
+    setArchive(undefined);
     if (imageSettings) {
       const options: ImageOptions = {
         format: format || undefined,
@@ -142,7 +145,8 @@ export default function Workbench({ tool, t, language, compact = false }: {
             if (dropped.length) select(dropped);
           }}>
           <div className="drop-icon"><UploadCloud size={24} aria-hidden="true" /></div>
-          <input ref={input} type="file" hidden accept={accepts[tool.media]} multiple={!single} onChange={onPick} />
+          <input ref={input} type="file" className="file-input" tabIndex={-1} aria-hidden="true"
+            disabled={busy} accept={accepts[tool.media]} multiple={!single} onChange={onPick} />
           <button type="button" className="button primary" disabled={busy} onClick={() => input.current?.click()}>
             <FileUp size={17} />{t(single ? 'chooseOne' : 'choose')}</button>
           <span>{t('drop')}</span>
@@ -215,10 +219,13 @@ export default function Workbench({ tool, t, language, compact = false }: {
         {!compact && <p className="local-hint"><LockKeyhole size={15} aria-hidden="true" />{t('local')}</p>}
       </div>
     </div>
-    {results.length > 0 && <Results outputs={results} t={t} language={language} disabled={busy} zip={() => {
+    {results.length > 0 && <Results outputs={results} t={t} language={language} disabled={busy} archive={archive} zip={() => {
       void runner.start({ kind: 'zip', files: results }, 'working', outputs => {
-        const archive = outputs[0];
-        if (archive) download(archive.name, archive.blob);
+        const zipped = outputs[0];
+        if (zipped) {
+          setArchive(zipped);
+          download(zipped.name, zipped.blob);
+        }
       });
     }} />}
   </article>;

@@ -51,6 +51,8 @@ const en = {
   decode: 'This image is damaged or cannot be decoded.', encode: 'This browser could not encode the requested format.',
   settings: 'Check the settings and enter numbers within the specified range.', pages: 'Enter valid PDF pages. The limit is 300 pages.',
   pdfError: 'This PDF could not be read. It may be damaged or password protected.',
+  fallbackPixels: 'This browser’s compatibility mode supports up to 16 megapixels. Try a smaller image.',
+  saveZip: 'Save prepared ZIP',
   unsupported: 'This file feature or browser capability is unsupported. Animated images are unsupported.',
   timeout: 'This task took too long. Try a smaller file or batch.', unknown: 'Processing failed. Try another file or reload the app.',
 } as const;
@@ -112,6 +114,8 @@ const zh: Record<keyof typeof en, string> = {
   timeout: '处理超时，请尝试较小的文件或批次。', unknown: '处理失败，请尝试其他文件或刷新页面。',
 };
 
+  fallbackPixels: '当前浏览器的兼容模式最多支持 1,600 万像素，请尝试较小的图片。',
+  saveZip: '保存已打包的 ZIP',
 export type Key = keyof typeof en;
 export type Language = 'en' | 'zh-CN';
 export type Theme = 'light' | 'dark' | 'system';

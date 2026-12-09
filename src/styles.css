@@ -195,6 +195,8 @@ fieldset legend { margin-bottom: 12px; }
 .job-status, .warning { width: 100%; font-size: 14px; }
 .job-status:empty { display: none; }
 .job-status progress { display: block; width: 100%; margin-top: 4px; accent-color: var(--green); }
+.panel input.file-input { @apply sr-only; }
+@media (pointer: coarse) { .panel input:not([type=range]), .panel select, .search-box input { font-size: 16px; } }
 .warning { background: var(--warning-bg); color: var(--warning); border-radius: 7px; padding: 7px 9px; }
 .success { color: var(--green); }
 .local-hint { @apply flex items-center; gap: 6px; color: var(--muted); font-size: 13px; margin-top: 12px; }

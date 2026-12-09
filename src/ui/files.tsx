@@ -14,7 +14,10 @@ export function move<T>(items: readonly T[], index: number, offset: number) {
 export function useObjectUrl(blob?: Blob) {
   const [value, setValue] = useState<{ blob: Blob; url: string }>();
   useEffect(() => {
-    if (!blob) return;
+    if (!blob) {
+      setValue(undefined);
+      return;
+    }
     const url = URL.createObjectURL(blob);
     setValue({ blob, url });
     return () => URL.revokeObjectURL(url);
@@ -30,7 +33,7 @@ export function download(name: string, blob: Blob) {
   document.body.append(anchor);
   try { anchor.click(); } finally {
     anchor.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+    window.setTimeout(() => URL.revokeObjectURL(url), 5000);
   }
 }
 
@@ -74,12 +77,13 @@ function Result({ item, t, language, disabled }: { item: Output; t: Translate; l
   </li>;
 }
 
-export function Results({ outputs, t, language, zip, disabled }: {
-  outputs: Output[]; t: Translate; language: Language; zip: () => void; disabled: boolean;
+export function Results({ outputs, t, language, zip, disabled, archive }: {
+  outputs: Output[]; t: Translate; language: Language; zip: () => void; disabled: boolean; archive?: Output;
 }) {
   return <section className="panel results" aria-labelledby="results-label">
     <div className="section-line"><h2 id="results-label">{t('completed')}</h2>
-      {outputs.length > 1 && <button className="button secondary" disabled={disabled} onClick={zip}><Download size={17} />{t('downloadAll')}</button>}
+      {outputs.length > 1 && <button className="button secondary" disabled={disabled} onClick={archive ?
+        () => download(archive.name, archive.blob) : zip}><Download size={17} />{t(archive ? 'saveZip' : 'downloadAll')}</button>}
     </div>
     <ul className="result-grid">{outputs.map((item, index) => <Result key={index} item={item} t={t} language={language} disabled={disabled} />)}</ul>
   </section>;

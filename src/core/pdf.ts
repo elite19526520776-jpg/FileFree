@@ -80,12 +80,12 @@ export async function extractPdf(file: Blob, range: string, split: boolean,
   return results;
 }
 
-export async function imagesToPdf(files: readonly Blob[], progress?: (done: number, total: number) => void) {
+export async function imagesToPdf(files: readonly Blob[], progress?: (done: number, total: number) => void, signal?: AbortSignal) {
   validateBatch(files);
   const output = await fresh();
   let total = 0;
   for (const [index, file] of files.entries()) {
-    const rendered = await processImage(file, { format: 'image/jpeg', quality: 0.92 });
+    const rendered = await processImage(file, { format: 'image/jpeg', quality: 0.92 }, false, signal);
     total += rendered.blob.size;
     if (total > limits.outputBytes) fail('size');
     const image = await output.embedJpg(await rendered.blob.arrayBuffer());
