@@ -1,0 +1,17 @@
+export type ErrorCode = 'empty' | 'type' | 'size' | 'pixels' | 'count' | 'decode' |
+  'encode' | 'settings' | 'pages' | 'pdf' | 'unsupported' | 'timeout' | 'unknown';
+
+export class FileFreeError extends Error {
+  constructor(public readonly code: ErrorCode) {
+    super(code);
+    this.name = 'FileFreeError';
+  }
+}
+
+export function fail(code: ErrorCode): never {
+  throw new FileFreeError(code);
+}
+
+export function errorCode(error: unknown): ErrorCode {
+  return error instanceof FileFreeError ? error.code : 'unknown';
+}

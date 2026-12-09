@@ -1,0 +1,22 @@
+import { readFile, readdir, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+
+// Build tools whose code is also emitted into the browser bundle.
+const buildRuntime = new Set(['node_modules/vite', 'node_modules/rolldown', 'node_modules/tailwindcss']);
+const compatible = new Set(['MIT', 'ISC', '(MIT AND Zlib)', '0BSD']);
+type Package = { dev?: boolean; version: string; license?: string };
+
+export async function writeNotices(root: string, output: string) {
+  const lock = JSON.parse(await readFile(join(root, 'package-lock.json'), 'utf8')) as { packages: Record<string, Package> };
+  const entries = await Promise.all(Object.entries(lock.packages)
+    .filter(([path, item]) => path && (!item.dev || buildRuntime.has(path)))
+    .map(async ([path, item]) => {
+      const dir = join(root, path);
+      const files = (await readdir(dir)).filter(file => /^(licen[cs]e|notice|copyright|third-party)/i.test(file)).sort();
+      if (!files.length || !item.license || !compatible.has(item.license)) throw new Error('Review license for ' + path);
+      const licenseText = await Promise.all(files.map(file => readFile(join(dir, file), 'utf8')));
+      return [path.split('node_modules/').at(-1) + '@' + item.version + ' (' + item.license + ')', ...licenseText].join('\n\n');
+    }));
+  await writeFile(join(output, 'THIRD_PARTY_NOTICES.txt'), entries.join('\n\n----------------\n\n') + '\n');
+  await writeFile(join(output, 'LICENSE.txt'), await readFile(join(root, 'LICENSE'), 'utf8'));
+}

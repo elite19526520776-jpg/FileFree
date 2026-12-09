@@ -1,0 +1,26 @@
+name: Bug report
+description: Report a reproducible problem in FileFree
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: Please use generated fixtures. Do not attach private files or security reports.
+  - type: input
+    id: environment
+    attributes:
+      label: FileFree version, browser and operating system
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include tool, format, approximate size and settings.
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected and observed behavior
+    validations:
+      required: true

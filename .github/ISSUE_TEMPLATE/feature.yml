@@ -1,0 +1,16 @@
+name: Feature request
+description: Suggest a change to FileFree
+body:
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What are you trying to do?
+    validations:
+      required: true
+  - type: textarea
+    id: approach
+    attributes:
+      label: Proposed behavior
+      description: Describe supported inputs, useful settings and how the result should be saved.
+    validations:
+      required: true
