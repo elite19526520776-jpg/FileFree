@@ -9,3 +9,8 @@ test-results/
 .DS_Store
 Thumbs.db
 *.local
+artifacts/
+*.jks
+*.keystore
+*.mobileprovision
+*.p12

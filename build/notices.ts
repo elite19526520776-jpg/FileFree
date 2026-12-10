@@ -2,7 +2,7 @@ import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 // Build tools whose code is also emitted into the browser bundle.
-const buildRuntime = new Set(['node_modules/vite', 'node_modules/rolldown', 'node_modules/tailwindcss']);
+const buildRuntime = new Set(['node_modules/vite', 'node_modules/rolldown', 'node_modules/tailwindcss', 'node_modules/@capacitor/android', 'node_modules/@capacitor/ios']);
 const compatible = new Set(['MIT', 'ISC', '(MIT AND Zlib)', '0BSD', 'Apache-2.0']);
 type Package = { dev?: boolean; optional?: boolean; version: string; license?: string };
 

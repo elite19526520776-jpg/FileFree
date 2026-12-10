@@ -31,13 +31,17 @@ export function archiveNames(names: readonly string[]) {
   });
 }
 
-export async function zipFiles(files: readonly { name: string; blob: Blob }[]) {
+export async function zipFiles(files: readonly { name: string; blob: Blob }[], signal?: AbortSignal) {
   if (!files.length) fail('empty');
   if (files.reduce((sum, item) => sum + item.blob.size, 0) > limits.outputBytes) fail('size');
   const { zipSync } = await import('fflate');
   const entries: Record<string, Uint8Array> = Object.create(null);
   const names = archiveNames(files.map(file => file.name));
-  for (const [index, file] of files.entries()) entries[names[index]!] = new Uint8Array(await file.blob.arrayBuffer());
+  for (const [index, file] of files.entries()) {
+    signal?.throwIfAborted();
+    entries[names[index]!] = new Uint8Array(await file.blob.arrayBuffer());
+  }
+  signal?.throwIfAborted();
   const bytes = zipSync(entries, { level: 0 });
   return new Blob([new Uint8Array(bytes)], { type: 'application/zip' });
 }

@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import {
-  ArrowDown, ArrowRight, ChevronDown, Files, GitFork, Globe2, MessageSquare,
+  ArrowDown, ArrowRight, ChevronDown, Files, GitFork, Globe2, MessageSquare, ScanLine,
   LockKeyhole, Search, ShieldCheck, SunMoon, Wifi, X,
 } from 'lucide-react';
 import { browserLanguage, dictionary, preference, savePreference } from '../i18n';
@@ -10,6 +10,7 @@ import { useOffline } from './useOffline';
 import { toolPath } from '../routes';
 
 const Workbench = lazy(() => import('./Workbench'));
+const ScanStudio = lazy(() => import('./scan/ScanStudio'));
 type Category = (typeof categories)[number];
 const base = import.meta.env.BASE_URL;
 const repository = /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/?$/.test(__REPO_URL__) ? __REPO_URL__.replace(/\/$/, '') : '';
@@ -20,7 +21,10 @@ function Hero({ t, language }: { t: Translate; language: Language }) {
       <div className="local-pill"><LockKeyhole size={14} />{t('local')}</div>
       <h1 id="hero-title">{t('heroTitle')}</h1>
       <p>{t('heroDescription')}</p>
-      <a className="button secondary" href="#tools">{t('browse')} <ArrowDown size={17} /></a>
+      <div className="row-actions">
+        <a className="button primary" href={base + toolPath('scan')}><ScanLine size={19} />{t('scan')}</a>
+        <a className="button secondary" href="#tools">{t('browse')} <ArrowDown size={17} /></a>
+      </div>
     </div>
     <Suspense fallback={<p className="empty" role="status">{t('preparing')}</p>}>
       <Workbench tool={tools[0]} t={t} language={language} compact />
@@ -127,7 +131,8 @@ export default function App() {
     </header>
     <main className="container" id="main" ref={main} tabIndex={-1}>
       {tool ? <Suspense fallback={<p className="empty" role="status">{t('preparing')}</p>}>
-        <Workbench key={tool.id} tool={tool} t={t} language={language} />
+        {tool.id === 'scan' ? <ScanStudio t={t} language={language} /> :
+          <Workbench key={tool.id} tool={tool} t={t} language={language} />}
       </Suspense> : <Home t={t} language={language} />}
     </main>
     <footer className="site-footer">
@@ -142,7 +147,7 @@ export default function App() {
         <div className="footer-status">
           <span role="status"><Wifi size={16} aria-hidden="true" />{t(offline.status === 'ready' ? 'offlineReady' :
             offline.status === 'pending' ? 'offlinePending' : 'offlineUnavailable')}</span>
-          {offline.status === 'ready' && <button className="text-button" onClick={() => {
+          {offline.status === 'ready' && !offline.native && <button className="text-button" onClick={() => {
             if (offline.install) void offline.install();
             else setInstallHelp(value => !value);
           }} aria-expanded={offline.install ? undefined : installHelp}>{t('install')}</button>}

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowDown, ArrowUp, Download, File, X } from 'lucide-react';
-import { printBytes } from '../i18n';
+import { dictionary, printBytes } from '../i18n';
+import { nativePlatform } from '../native/platform';
 import type { Language, Translate } from '../i18n';
 import type { Output } from '../work/protocol';
 
@@ -26,6 +27,13 @@ export function useObjectUrl(blob?: Blob) {
 }
 
 export function download(name: string, blob: Blob) {
+  if (nativePlatform()) {
+    void import('../native/mobile').then(({ saveNative }) => saveNative(name, blob)).catch(() => {
+      const language = document.documentElement.lang === 'zh-CN' ? 'zh-CN' : 'en';
+      window.alert(dictionary[language].scanNativeSaveError);
+    });
+    return;
+  }
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement('a');
   anchor.href = url;
@@ -56,7 +64,9 @@ export function FileList({ items, change, t, language }: {
   </div>;
 }
 
-function Result({ item, t, language, disabled }: { item: Output; t: Translate; language: Language; disabled: boolean }) {
+function Result({ item, t, language, disabled, targetMiss }: {
+  item: Output; t: Translate; language: Language; disabled: boolean; targetMiss?: string;
+}) {
   const before = useObjectUrl(item.before);
   const url = useObjectUrl(item.after);
   const difference = item.originalBytes ? (item.originalBytes - item.blob.size) / item.originalBytes : undefined;
@@ -71,20 +81,20 @@ function Result({ item, t, language, disabled }: { item: Output; t: Translate; l
       <strong>{item.name}</strong>
       <p>{item.originalBytes ? printBytes(item.originalBytes, language) + ' → ' : ''}{printBytes(item.blob.size, language)}
         {ratio && ' · ' + ratio}{item.width && item.height ? ' · ' + item.width + ' × ' + item.height : ''}</p>
-      {item.targetMet !== undefined && <p className={item.targetMet ? 'success' : 'warning'}>{t(item.targetMet ? 'targetOk' : 'targetMiss')}</p>}
+      {item.targetMet !== undefined && <p className={item.targetMet ? 'success' : 'warning'}>{item.targetMet ? t('targetOk') : (targetMiss ?? t('targetMiss'))}</p>}
       <button className="button secondary" disabled={disabled} onClick={() => download(item.name, item.blob)}><Download size={17} />{t('download')}</button>
     </div>
   </li>;
 }
 
-export function Results({ outputs, t, language, zip, disabled, archive }: {
-  outputs: Output[]; t: Translate; language: Language; zip: () => void; disabled: boolean; archive?: Output;
+export function Results({ outputs, t, language, zip, disabled, archive, targetMiss }: {
+  outputs: Output[]; t: Translate; language: Language; zip: () => void; disabled: boolean; archive?: Output; targetMiss?: string;
 }) {
   return <section className="panel results" aria-labelledby="results-label">
     <div className="section-line"><h2 id="results-label">{t('completed')}</h2>
       {outputs.length > 1 && <button className="button secondary" disabled={disabled} onClick={archive ?
         () => download(archive.name, archive.blob) : zip}><Download size={17} />{t(archive ? 'saveZip' : 'downloadAll')}</button>}
     </div>
-    <ul className="result-grid">{outputs.map((item, index) => <Result key={index} item={item} t={t} language={language} disabled={disabled} />)}</ul>
+    <ul className="result-grid">{outputs.map((item, index) => <Result key={index} item={item} t={t} language={language} disabled={disabled} targetMiss={targetMiss} />)}</ul>
   </section>;
 }

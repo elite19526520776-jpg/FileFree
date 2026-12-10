@@ -1,11 +1,16 @@
 import { useEffect, useState } from 'react';
+import { nativePlatform } from '../native/platform';
 
 type InstallEvent = Event & { prompt: () => Promise<unknown> };
 
 export function useOffline() {
-  const supported = import.meta.env.PROD && 'serviceWorker' in navigator;
-  const [status, setStatus] = useState<'ready' | 'pending' | 'unavailable'>(supported ? 'pending' : 'unavailable');
+  const native = nativePlatform();
+  const supported = !native && import.meta.env.PROD && 'serviceWorker' in navigator;
+  const [status, setStatus] = useState<'ready' | 'pending' | 'unavailable'>(native ? 'ready' : supported ? 'pending' : 'unavailable');
   const [installEvent, setInstallEvent] = useState<InstallEvent>();
+  useEffect(() => {
+    if (native) void import('../native/mobile').then(module => module.clearExpiredNativeShares()).catch(() => {});
+  }, [native]);
   useEffect(() => {
     if (!supported) return;
     let active = true;
@@ -35,6 +40,7 @@ export function useOffline() {
 
   return {
     status,
+    native,
     install: installEvent ? () => {
       setInstallEvent(undefined);
       return installEvent.prompt().catch(() => undefined);

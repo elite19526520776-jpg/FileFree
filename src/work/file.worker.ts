@@ -12,6 +12,13 @@ const progress = (done: number, total: number) => send({ kind: 'progress', done,
 
 async function run(job: WorkerJob) {
   switch (job.kind) {
+    case 'scanEdges':
+    case 'scanImport':
+    case 'scanPreview':
+    case 'scanExport': {
+      const { runScan } = await import('./scan-jobs');
+      return runScan(job, progress);
+    }
     case 'preview': return previewImage(job.file);
     case 'image': return processImages(job, progress);
     case 'inspect': {

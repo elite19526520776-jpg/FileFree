@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.0
+
+- Added Capacitor projects for Android and iOS, system file export and opt-in sharing, and iOS VisionKit scan capture and single-page Vision OCR with text edit, copy and TXT export.
+- Added mobile build workflows for an ARM64 unsigned iOS IPA, a signed Android APK, and tagged source with SHA-256 checksums. Documented personal signing with AltStore Classic and SideStore.
+
+- Added FileFree Scan with live camera capture, image import, continuous capture and camera permission fallback.
+- Added local document edge detection, manual corner adjustment, projective correction, enhancement filters and before/after preview.
+- Added multipage editing, retake, rotation, page sorting, batch filters, PDF paper sizing, image and ZIP output, and system sharing with download fallback.
+- Added synthetic scan fixtures and browser tests for camera lifecycle, editing, export and offline use.
+
 ## 0.2.0
 
 - Added homepage image compression with 50, 100, 200 and 500 KB presets and a custom target.

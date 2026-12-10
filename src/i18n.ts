@@ -1,4 +1,7 @@
+import { scanEn, scanZh } from './scan-i18n.ts';
+
 const en = {
+  ...scanEn,
   skip: 'Skip to content', navTools: 'Tools', navPrivacy: 'Privacy', github: 'GitHub',
   feedback: 'Send feedback',
   language: 'Language', theme: 'Theme', light: 'Light', dark: 'Dark', system: 'System',
@@ -67,6 +70,7 @@ const en = {
 } as const;
 
 const zh: Record<keyof typeof en, string> = {
+  ...scanZh,
   skip: '跳到主要内容', navTools: '工具', navPrivacy: '隐私', github: 'GitHub',
   feedback: '问题与反馈',
   language: '语言', theme: '主题', light: '浅色', dark: '深色', system: '跟随系统',

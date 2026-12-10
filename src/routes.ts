@@ -2,6 +2,7 @@ import type { Tool } from './tools';
 
 export const toolPaths = {
   compress: 'compress-image',
+  scan: 'scan',
   convert: 'convert-image',
   resize: 'resize-image',
   merge: 'merge-pdf',

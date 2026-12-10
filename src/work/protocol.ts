@@ -2,6 +2,8 @@ import type { ErrorCode } from '../core/errors';
 import type { ImageOptions } from '../core/image-plan';
 import type { PageEdit } from '../core/pages';
 import type { ImageFormat } from '../core/validation';
+import type { Quad, Raster } from '../core/scan/geometry';
+import type { ScanOptions, ScanSample, ScanSource } from '../core/scan/scan';
 
 export type Output = {
   name: string;
@@ -13,7 +15,13 @@ export type Output = {
   height?: number;
   targetMet?: boolean;
 };
-export type Job =
+export type ScanJob =
+  | { kind: 'scanEdges'; frame: Raster }
+  | { kind: 'scanImport'; files: File[] }
+  | { kind: 'scanPreview'; page: ScanSource }
+  | { kind: 'scanExport'; pages: ScanSource[]; options: ScanOptions };
+
+export type Job = ScanJob
   | { kind: 'preview'; file: File }
   | { kind: 'image'; files: File[]; options: ImageOptions }
   | { kind: 'merge' | 'photoPdf'; files: File[] }
@@ -24,8 +32,11 @@ export type Job =
   | { kind: 'zip'; files: Output[]; enforceInputLimits?: boolean };
 export type WorkerJob = Exclude<Job, { kind: 'pdfImage' }>;
 export type JobResult<T extends Job> = T extends {kind: 'inspect'} ? number :
-  T extends {kind: 'preview'} ? { blob: Blob; format: ImageFormat } : Output[];
+  T extends {kind: 'preview'} ? { blob: Blob; format: ImageFormat } :
+  T extends {kind: 'scanEdges'} ? Quad | null :
+  T extends {kind: 'scanImport'} ? ScanSample[] :
+  T extends {kind: 'scanPreview'} ? Blob : Output[];
 export type Reply =
   | { kind: 'progress'; done: number; total: number }
-  | { kind: 'done'; value: number | { blob: Blob; format: ImageFormat } | Output[] }
+  | { kind: 'done'; value: JobResult<Job> }
   | { kind: 'error'; code: ErrorCode };

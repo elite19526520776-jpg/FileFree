@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <cache-path name="filefree-share" path="filefree-share/" />
+    <!-- Directory used by Capacitor's system photo picker. -->
+    <external-files-path name="camera" path="Pictures/" />
+</paths>

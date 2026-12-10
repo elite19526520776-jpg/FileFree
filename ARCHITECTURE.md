@@ -16,10 +16,20 @@ Browser UI → typed worker request → file inspection → core operation → B
 
 The organizer shares one PDF.js worker per file. It serializes rendering, draws only visible thumbnail canvases, cancels work as previews leave view and destroys the worker when the file is cleared. PDF writes still run in the separate pdf-lib worker. Export reuses the renderer with bounded canvas dimensions, result bytes and page count.
 
+## Scan workspace
+
+The lazy Scan route imports the same typed job client as the other tools. Scan inspection and rendering use validated image bytes and orientation-aware decoding. A bounded edge detector finds supported convex quadrilaterals on a downsampled raster. The renderer maps output pixels through a four-point homography, resamples them, then applies brightness, contrast and optional local paper illumination correction. The pipeline has no external model or service.
+
+The UI retains original files, bounded preview blobs and edit parameters in memory. It stops camera tracks on navigation, visibility loss or explicit stop. It transfers a small preview frame for edge detection at a time. Export processing reads one original at a time, reuses the image size encoder and PDF image composer, then releases canvases and the Worker. Browsers without Worker raster capabilities use the bounded HTML Canvas fallback.
+
+## Mobile distribution
+
+Capacitor packages the root-path web build. The native-only adapters load on demand. Swift bridges VisionKit scans, Apple Vision text recognition, and the iOS file picker. Android uses the shared WebView scanner and a Storage Access Framework picker. Both platforms stage export files in app-private caches and chunk binary bridge transfers. Native installs ship with offline assets. The website keeps its service worker and subpath routes.
+
 ## Image encoding
 
 Validate file length, raster headers and declared dimensions before native decode. Decode the source on a worker, honoring the bitmap's orientation. Fill redaction regions on the source bitmap's pixel grid before any scaling. Encode a fresh raster, with transparency flattened to white for JPEG. For a target, try the upper quality first, search lower qualities for lossy encoders, and reduce dimensions within a bounded attempt budget. PNG uses dimension changes. The final byte count is the truth source for target status. Result bitmaps and canvases are released before the worker exits.
 
 ## Privacy and persistence
 
-The application never sends or persists input blobs or outputs. Preference storage contains language and theme. The offline cache contains static, versioned web assets. Links to the configured GitHub repository are ordinary user-initiated navigation. See [SECURITY.md](SECURITY.md) for the boundaries of the validation and hosting model.
+The web app holds document bytes in memory. Mobile bridges temporarily stage files in the app's local sandbox for scan import, OCR, saving or sharing. Scan import and recognition remove staged files after use. Sharing retains files briefly to let the receiving app read them. Preference storage contains language and theme. The offline cache contains static, versioned web assets. Links to the configured GitHub repository are ordinary user-initiated navigation. See [SECURITY.md](SECURITY.md) for the boundaries of the validation and hosting model.

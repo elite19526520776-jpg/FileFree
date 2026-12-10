@@ -2,12 +2,13 @@
 
 [Open FileFree online](https://elite19526520776-jpg.github.io/FileFree/)
 
-[简体中文](README.zh-CN.md) · v0.2.0 · MIT
+[简体中文](README.zh-CN.md) · v0.3.0 · MIT
 
 FileFree is a free, open-source browser toolbox for everyday image and PDF work. It runs without an account, backend, database, paid API, or API key.
 
 ## Tools
 
+- Open **FileFree Scan** to capture documents or import JPG, PNG and WebP. Review detected corners, correct perspective, compare and enhance pages, then export a multipage PDF, JPG, PNG or a ZIP.
 - Compress JPG, PNG and WebP directly on the homepage with a 50, 100, 200 or 500 KB target, or enter a custom size. Advanced compression, conversion and resizing support batches and before/after previews.
 - Merge PDFs, split or extract pages, and rotate or reorder pages with PDF.js thumbnails, larger previews, drag handles and keyboard-friendly arrow buttons.
 - Export up to 40 selected PDF pages as JPG or PNG at a 720, 1,440 or 2,400 pixel long edge, individually or in a ZIP.
@@ -16,6 +17,18 @@ FileFree is a free, open-source browser toolbox for everyday image and PDF work.
 - Create ZIP archives and use the installed app offline after its assets finish caching.
 
 The interface supports English and Simplified Chinese, light and dark themes, drag-and-drop input and keyboard controls.
+
+## FileFree Scan
+
+Start the camera on HTTPS or localhost. Use the system photo picker or image import when live cameras are unavailable. Camera switching and the flashlight depend on the browser and hardware. The app stops active tracks when you leave the scanner or hide the page.
+
+Scan processes up to 16 pages and 64 MiB of original files per session. Edges are estimated from contrast, so a low-contrast background or obstructed page may require manual corner adjustment. Use Original or Color document for faint writing, stamps or signatures. Black and white removes color. The editor keeps the original and supports undo for recent adjustments.
+
+Choose original page proportions, A4, A5 or Letter for image-only PDF export. A PDF target applies to the whole file and an image target applies per page. Check the actual exported size. System sharing passes the export to the system only when you choose to share. If file sharing is unavailable, use the download or ZIP option.
+
+## Mobile clients
+
+The Capacitor clients bundle the same UI for Android and iPhone/iPad. iOS integrates VisionKit document capture and on-device Vision OCR for a single edited page, with editable text, copy and TXT export. Both clients use system file save and sharing. The iOS build is configured to produce an unsigned package for personal signing. See [self-signing and build instructions](docs/MOBILE.md) and [release assets](https://github.com/elite19526520776-jpg/FileFree/releases). Physical devices and personal signing still need validation.
 
 ## Run locally
 
@@ -46,7 +59,7 @@ The Pages workflow supplies the repository link and base path automatically. For
 
 ## Privacy and limits
 
-Files and results stay in browser memory. Cache Storage holds app assets, and local storage holds only language and theme preferences. FileFree has no telemetry, upload endpoints, ads, or externally hosted fonts. The static hosting provider may log ordinary asset requests.
+The website keeps files and results in browser memory. Cache Storage holds app assets, and local storage holds only language and theme preferences. Mobile clients temporarily stage files in private app storage for system capture, recognition, saving and sharing. FileFree has no telemetry, upload endpoints, ads, or externally hosted fonts. The static hosting provider may log ordinary asset requests.
 
 - Browsers with Worker, OffscreenCanvas and createImageBitmap use the image worker. If those image capabilities fail, a local HTML Canvas fallback supports up to 16 megapixels. Service workers require HTTPS or localhost, and the browser can clear their cache.
 - Image limits are 24 MiB, 8,192 pixels per edge and 24 megapixels. PDF limits are 32 MiB per input and 300 pages per input or merged result. A batch supports 24 files and 80 MiB of input. Generated payloads are bounded. Individual limits can still exceed an older device's memory budget.

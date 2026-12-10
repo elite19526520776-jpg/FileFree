@@ -23,7 +23,7 @@ export function offline(): Plugin {
         tag: 'meta',
         attrs: {
           'http-equiv': 'Content-Security-Policy',
-          content: "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'",
+          content: "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'",
         },
         injectTo: 'head-prepend',
       }];
@@ -42,7 +42,8 @@ export function offline(): Plugin {
       const worker = code.replace("'__REVISION__'", JSON.stringify(hash.digest('hex').slice(0, 16)))
         .replace('["__ASSETS__"]', JSON.stringify(files))
         .replace('["__OPTIONAL__"]', JSON.stringify(files.filter(file =>
-          file.startsWith('pdf-assets/') || /^assets\/pdf(?:\.worker)?\.min-.*\.mjs$/.test(file))));
+          file.startsWith('pdf-assets/') || /^assets\/pdf(?:\.worker)?\.min-.*\.mjs$/.test(file) ||
+          /^assets\/(?:mobile|NativeText|web)-.*\.js$/.test(file))));
       await writeFile(join(output, 'sw.js'), worker);
     },
   };

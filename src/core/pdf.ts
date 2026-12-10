@@ -80,20 +80,42 @@ export async function extractPdf(file: Blob, range: string, split: boolean,
   return results;
 }
 
-export async function imagesToPdf(files: readonly Blob[], progress?: (done: number, total: number) => void, signal?: AbortSignal) {
-  validateBatch(files);
+const paperSizes = { a4: [595.28, 841.89], a5: [419.53, 595.28], letter: [612, 792] } as const;
+export type Paper = 'original' | keyof typeof paperSizes;
+
+export async function createImagePdf(paper: Paper = 'original') {
+  if (paper !== 'original' && !Object.hasOwn(paperSizes, paper)) fail('settings');
   const output = await fresh();
   let total = 0;
+  return {
+    async add(jpeg: Blob) {
+      total += jpeg.size;
+      if (total > limits.outputBytes) fail('size');
+      const image = await output.embedJpg(await jpeg.arrayBuffer());
+      const scale = Math.min(1, 1440 / Math.max(image.width, image.height));
+      let width = image.width * scale, height = image.height * scale;
+      let pageWidth = width, pageHeight = height;
+      if (paper !== 'original') {
+        const [short, long] = paperSizes[paper];
+        [pageWidth, pageHeight] = width > height ? [long, short] : [short, long];
+        const fit = Math.min((pageWidth - 30) / width, (pageHeight - 30) / height);
+        width *= fit;
+        height *= fit;
+      }
+      const page = output.addPage([pageWidth, pageHeight]);
+      page.drawImage(image, { x: (pageWidth - width) / 2, y: (pageHeight - height) / 2, width, height });
+    },
+    save: () => save(output),
+  };
+}
+
+export async function imagesToPdf(files: readonly Blob[], progress?: (done: number, total: number) => void, signal?: AbortSignal) {
+  validateBatch(files);
+  const output = await createImagePdf();
   for (const [index, file] of files.entries()) {
     const rendered = await processImage(file, { format: 'image/jpeg', quality: 0.92 }, false, signal);
-    total += rendered.blob.size;
-    if (total > limits.outputBytes) fail('size');
-    const image = await output.embedJpg(await rendered.blob.arrayBuffer());
-    const scale = Math.min(1, 1440 / Math.max(image.width, image.height));
-    const { width, height } = image.scale(scale);
-    const page = output.addPage([width, height]);
-    page.drawImage(image, { x: 0, y: 0, width, height });
+    await output.add(rendered.blob);
     progress?.(index + 1, files.length);
   }
-  return save(output);
+  return output.save();
 }

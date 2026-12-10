@@ -6,7 +6,7 @@ import type { ImageFormat } from './validation';
 
 type Canvas = HTMLCanvasElement | OffscreenCanvas;
 
-async function decode(blob: Blob, html: boolean, signal?: AbortSignal) {
+export async function decodeImageSource(blob: Blob, html: boolean, signal?: AbortSignal) {
   if (!html) {
     const bitmap = await createImageBitmap(blob, { imageOrientation: 'from-image' }).catch(() => fail('decode'));
     return { source: bitmap, width: bitmap.width, height: bitmap.height, release: () => bitmap.close() };
@@ -37,7 +37,7 @@ async function decode(blob: Blob, html: boolean, signal?: AbortSignal) {
   }
 }
 
-function encode(canvas: Canvas, type: ImageFormat, quality: number) {
+export function encodeCanvas(canvas: Canvas, type: ImageFormat, quality: number) {
   if ('convertToBlob' in canvas) return canvas.convertToBlob({ type, quality });
   return new Promise<Blob>((resolve, reject) => {
     canvas.toBlob(blob => {
@@ -56,7 +56,7 @@ export async function processImage(file: Blob, options: ImageOptions = {}, thumb
   const { blob, info } = await readImage(file);
   if (html && info.width * info.height > 16_000_000) fail('fallbackPixels');
   signal?.throwIfAborted();
-  const bitmap = await decode(blob, html, signal);
+  const bitmap = await decodeImageSource(blob, html, signal);
   const makeCanvas = (): Canvas => html ? document.createElement('canvas') : new OffscreenCanvas(1, 1);
   const canvas = makeCanvas();
   const output = makeCanvas();
@@ -95,7 +95,7 @@ export async function processImage(file: Blob, options: ImageOptions = {}, thumb
         context.imageSmoothingQuality = 'high';
         context.drawImage(options.regions?.length ? canvas : bitmap.source, 0, 0, width, height);
         if (options.regions?.length) cover(context, options.regions, width, height);
-        const encoded = await encode(output, format, quality).catch(() => fail('encode'));
+        const encoded = await encodeCanvas(output, format, quality).catch(() => fail('encode'));
         signal?.throwIfAborted();
         if (encoded.type !== format || !encoded.size) fail('encode');
         return encoded;

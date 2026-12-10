@@ -1,12 +1,13 @@
 import {
   Archive, Combine, FileOutput, ImageDown, Images, ListOrdered, Maximize,
-  RectangleEllipsis, Scan, Shuffle,
+  RectangleEllipsis, Scan, ScanLine, Shuffle,
 } from 'lucide-react';
 import type { Key } from './i18n';
 
 export const categories = ['all', 'image', 'pdf', 'privacy', 'archive'] as const;
 export const tools = [
   { id: 'compress', category: 'image', icon: ImageDown, media: 'image' },
+  { id: 'scan', category: 'pdf', icon: ScanLine, media: 'image' },
   { id: 'merge', category: 'pdf', icon: Combine, media: 'pdf' },
   { id: 'convert', category: 'image', icon: Shuffle, media: 'image' },
   { id: 'split', category: 'pdf', icon: FileOutput, media: 'pdf', single: true },
@@ -21,4 +22,4 @@ export const tools = [
 
 export type Tool = (typeof tools)[number];
 export const description = (tool: Tool): Key => `${tool.id}Desc`;
-export const isImageTool = (tool: Tool) => tool.media === 'image' && tool.id !== 'photoPdf';
+export const isImageTool = (tool: Tool) => tool.media === 'image' && tool.id !== 'photoPdf' && tool.id !== 'scan';

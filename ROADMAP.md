@@ -1,18 +1,20 @@
 # Roadmap
 
-## v0.2.0
+## v0.3.0
 
-Homepage image target compression, mobile image compatibility, PDF.js previews and visual page ordering, static tool entries, and GitHub Issues feedback. Includes selected-page PDF to JPG or PNG with ZIP downloads.
+FileFree Scan provides local camera capture, edge detection, perspective correction, manual corner adjustment, page enhancement and multipage PDF, JPG, PNG and ZIP export.
 
-## Next release
+## Scan priorities
 
-1. Evaluate a local HEIC/HEIF decoder and its redistribution terms. Validate original Apple photos, orientation and memory on physical iPhones before release.
-2. Add PDF compression modes. Preserve searchable text where practical and explain any loss of text or links before rasterizing.
-3. Add offline QR generation and scanning. Display decoded addresses as text and open them only on a deliberate user action.
+1. Validate single-page Vision OCR and VisionKit on self-signed iPhone and iPad builds. Add batch OCR on iOS and local web OCR for English, Simplified Chinese, Traditional Chinese and mixed text. Show the size of optional language downloads and add model deletion and cancellation before enabling them. Validate text position, PDF rotation and embedded Chinese fonts before offering searchable PDF.
+2. Add worksheet, receipt, ID and whiteboard modes with explicit, reversible edits. Validate ID front/back layout and optional user-entered purpose watermark.
+3. Add opt-in IndexedDB document and folder management, search, re-edit and storage controls.
+4. Add saved local workflow presets that compose the file-processing stages.
 
-Expand device tests to physical iOS and Android devices. Cover older Safari versions and PDFs that use embedded codecs, fonts or significant raster memory.
+Validate Android APK upgrades and iOS personal signing on physical devices. Check camera, torch, photo import, file saving, the native share sheet and low-memory conditions. Prioritize the web PWA on desktop while evaluating desktop installers.
 
-## Later
+## Other tools
 
-- Evaluate local OCR with a visible, opt-in language resource download, cancellation and an offline cache reset.
-- Evaluate a separately built core package after stabilizing its compatibility guarantees.
+- Evaluate local HEIC/HEIF decoding and redistribution terms.
+- Develop PDF compression modes with searchable text preservation where practical.
+- Add offline QR generation and scanning. Open decoded URLs only on an explicit action.

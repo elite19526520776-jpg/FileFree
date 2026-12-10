@@ -1,5 +1,5 @@
 import { FileFreeError } from '../core/errors';
-import type { Job, JobResult, Reply, WorkerJob } from './protocol';
+import type { Job, JobResult, Output, Reply, WorkerJob } from './protocol';
 
 async function runWorker<T extends WorkerJob>(
   job: T, signal: AbortSignal, onProgress?: (done: number, total: number) => void,
@@ -50,15 +50,30 @@ export async function runJob<T extends Job>(
   } catch (error) {
     signal.throwIfAborted();
     if (!(error instanceof FileFreeError) || !['unsupported', 'encode'].includes(error.code)) throw error;
+    if (job.kind === 'scanEdges' || job.kind === 'scanImport' || job.kind === 'scanPreview' || job.kind === 'scanExport') {
+      const { runScan } = await import('./scan-jobs');
+      return await runScan(job, progress, signal) as JobResult<T>;
+    }
     if (job.kind === 'preview' || job.kind === 'image') {
       const { previewImage, processImages } = await import('./image-jobs');
       const result = job.kind === 'preview' ? await previewImage(job.file, signal) : await processImages(job, progress, signal);
       return result as JobResult<T>;
     }
+    if (job.kind === 'zip') {
+      const { zipFiles } = await import('../core/names');
+      if (job.enforceInputLimits) {
+        const { validateBatch } = await import('../core/validation');
+        validateBatch(job.files.map(file => file.blob));
+      }
+      const blob = await zipFiles(job.files, signal);
+      const outputs: Output[] = [{ name: 'filefree.zip', blob }];
+      return outputs as JobResult<T>;
+    }
     if (job.kind === 'photoPdf') {
       const { imagesToPdf } = await import('../core/pdf');
       const blob = await imagesToPdf(job.files, progress, signal);
-      return [{ name: 'images.pdf', blob }] as JobResult<T>;
+      const outputs: Output[] = [{ name: 'images.pdf', blob }];
+      return outputs as JobResult<T>;
     }
     throw error;
   }
