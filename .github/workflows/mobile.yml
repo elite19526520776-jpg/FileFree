@@ -22,7 +22,7 @@ jobs:
           - platform: ios
             runner: macos-26
           - platform: android
-            runner: ubuntu-latest
+            runner: ubuntu-24.04
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 35
     steps:
@@ -49,7 +49,15 @@ jobs:
           java-version: 21
       - name: Set up Android SDK
         if: matrix.platform == 'android'
-        run: sdkmanager 'platforms;android-36' 'build-tools;35.0.0' 'build-tools;36.0.0'
+        run: |
+          sdk="${ANDROID_HOME:?Missing Android SDK on the runner}"
+          if [[ ! -f "$sdk/platforms/android-36/android.jar" ||
+                ! -x "$sdk/build-tools/35.0.0/aapt2" ||
+                ! -x "$sdk/build-tools/36.0.0/apksigner" ]]; then
+            sdkmanager=$(find "$sdk/cmdline-tools" -type f -path '*/bin/sdkmanager' -print -quit)
+            test -x "$sdkmanager"
+            "$sdkmanager" --sdk_root="$sdk" 'platforms;android-36' 'build-tools;35.0.0' 'build-tools;36.0.0'
+          fi
       - name: Build and validate unsigned ARM64 IPA
         if: matrix.platform == 'ios'
         env:
