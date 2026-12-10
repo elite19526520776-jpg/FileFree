@@ -26,7 +26,7 @@ private func stagedFile(_ call: CAPPluginCall, in folder: String) -> URL? {
 final class FileFreeVisionPlugin: CAPPlugin, CAPBridgedPlugin, VNDocumentCameraViewControllerDelegate {
     let identifier = "FileFreeVisionPlugin"
     let jsName = "FileFreeVision"
-    let pluginMethods = [
+    let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "scan", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "discard", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "recognize", returnType: CAPPluginReturnPromise),
@@ -227,7 +227,7 @@ final class FileFreeVisionPlugin: CAPPlugin, CAPBridgedPlugin, VNDocumentCameraV
 final class FileFreeFilesPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDelegate {
     let identifier = "FileFreeFilesPlugin"
     let jsName = "FileFreeFiles"
-    let pluginMethods = [CAPPluginMethod(name: "save", returnType: CAPPluginReturnPromise)]
+    let pluginMethods: [CAPPluginMethod] = [CAPPluginMethod(name: "save", returnType: CAPPluginReturnPromise)]
     private var pending: CAPPluginCall?
 
     @objc func save(_ call: CAPPluginCall) {
