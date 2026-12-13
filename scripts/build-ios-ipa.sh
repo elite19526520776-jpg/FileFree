@@ -9,7 +9,7 @@ output="$PWD/artifacts/mobile"
 scratch=$(mktemp -d)
 trap 'rm -rf -- "$scratch"' EXIT
 
-BASE_PATH=/ npm run build
+FILEFREE_NATIVE=ios BASE_PATH=/ npm run build
 npx --no-install cap sync ios
 xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
   -destination 'generic/platform=iOS' -sdk iphoneos -derivedDataPath "$scratch/derived" \
@@ -25,6 +25,8 @@ test "$(read_plist CFBundleShortVersionString)" = "$version"
 test "$(read_plist UIDeviceFamily:0)" = 1
 test "$(read_plist UIDeviceFamily:1)" = 2
 test -f "$app/public/index.html"
+test ! -e "$app/public/ocr-assets"
+test -d "$app/public/pdf-assets/text"
 test "$(xcrun lipo -archs "$exe")" = arm64
 xcrun vtool -show-build "$exe" | awk '$1 == "platform" && $2 == "IOS" { found=1 } END { exit !found }'
 test ! -e "$app/embedded.mobileprovision"

@@ -2,6 +2,12 @@
 
 FileFree 的 [网页版](https://elite19526520776-jpg.github.io/FileFree/) 和 PWA 继续可用。Android 和 iOS 用 Capacitor 加载同一套内置网页资源。扫描、OCR 和导出都在设备上完成。iOS 签名安装与续期由用户选择的安装工具处理。
 
+## 识别与本地文档
+
+Android 安装包内含 Tesseract、简体中文、繁体中文及英文语言文件，首次识别在设备上加载。iOS 安装包使用系统 Vision，不打包这组引擎和语言文件。两端均包含可搜索 PDF 字体。可搜索导出依赖识别行的坐标，编辑文字时请保持原行数。用另一款 PDF 阅读器检查文字检索和选区。系统字体、语言支持及设备内存可能影响结果。
+
+仅在主动保存副本时，文档库会保存原图（含可能存在的照片元数据）、编辑参数和当前识别文字。用途水印只存在于证件合排导出件。文档库未加密，卸载、重签或清理数据前请将重要文档导出到应用之外。
+
 ## 获取和校验安装包
 
 在 [GitHub Releases](https://github.com/elite19526520776-jpg/FileFree/releases) 的对应版本下载以下资产。发布工作流会在两个安装包均构建通过后附加资产。
@@ -16,7 +22,7 @@ shasum -a 256 -c SHA256SUMS.txt
 ```
 
 ```powershell
-Get-FileHash .\FileFree-v0.4.0-ios-arm64-unsigned.ipa -Algorithm SHA256
+Get-FileHash .\FileFree-v0.5.0-ios-arm64-unsigned.ipa -Algorithm SHA256
 Get-Content .\SHA256SUMS.txt
 ```
 

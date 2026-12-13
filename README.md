@@ -2,13 +2,13 @@
 
 [Open FileFree online](https://elite19526520776-jpg.github.io/FileFree/)
 
-[简体中文](README.zh-CN.md) · v0.4.0 · MIT
+[简体中文](README.zh-CN.md) · v0.5.0 · MIT
 
-FileFree is a free, open-source browser toolbox for everyday image and PDF work. It runs without an account, backend, database, paid API, or API key.
+FileFree is a free, open-source browser toolbox for everyday image and PDF work. It runs without an account, backend, server database, paid API, or API key.
 
 ## Tools
 
-- Open **FileFree Scan** to capture documents or import JPG, PNG and WebP. Review detected corners, correct perspective, compare and enhance pages, then export a multipage PDF, JPG, PNG or a ZIP.
+- [FileFree Scan](https://elite19526520776-jpg.github.io/FileFree/tools/scan/) captures documents, imports photos or selected PDF pages, corrects perspective and recognizes text locally. Try the built-in sample or export your own searchable PDF, TXT, JPG, PNG or ZIP.
 - Compress JPG, PNG and WebP directly on the homepage with a 50, 100, 200 or 500 KB target, or enter a custom size. Advanced compression, conversion and resizing support batches and before/after previews.
 - Merge PDFs, split or extract pages, and rotate or reorder pages with PDF.js thumbnails, larger previews, drag handles and keyboard-friendly arrow buttons.
 - Export up to 40 selected PDF pages as JPG or PNG at a 720, 1,440 or 2,400 pixel long edge, individually or in a ZIP.
@@ -24,13 +24,24 @@ Start the camera on HTTPS or localhost. Use the system photo picker or image imp
 
 Scan processes up to 16 pages and 64 MiB of original files per session. Edges are estimated from contrast, so a low-contrast background or obstructed page may require manual corner adjustment. Use Original or Color document for faint writing, stamps or signatures. Black and white removes color. The editor keeps the original and supports undo for recent adjustments.
 
-Choose original page proportions, A4, A5 or Letter for image-only PDF export. A PDF target applies to the whole file and an image target applies per page. Check the actual exported size. System sharing passes the export to the system only when you choose to share. If file sharing is unavailable, use the download or ZIP option.
-
-## Mobile clients
+Choose original page proportions, A4, A5 or Letter for PDF export. A PDF target applies to the whole file and an image target applies per page. Automatic size reduction for scans stops at a 960-pixel long edge or the original size if smaller. ID sheets keep 1,697 × 2,400 pixels. Check the actual exported size. System sharing passes the export to the system only when you choose to share. If file sharing is unavailable, use the download or ZIP option.
 
 Leave **Pages to export** empty for the full scan, or enter an order such as `3, 1-2` for PDF or images. Adding, deleting or reordering pages resets the selection.
 
-The Capacitor clients bundle the same UI for Android and iPhone/iPad. Both clients use system file save and sharing. iOS adds VisionKit capture and Vision OCR. Recognize a single edited page or process the remaining pages in order. Cancel and resume within the same session. Copy or export the editable text as UTF-8 TXT in page list order, with a form feed between pages. Changing a page image clears its text. Save text before leaving the scanner. Vision language support depends on the device. The unsigned IPA requires personal signing. See [installation instructions](docs/MOBILE.md) and [release assets](https://github.com/elite19526520776-jpg/FileFree/releases). Physical devices and personal signing still need validation.
+### From a photo to a searchable PDF
+
+1. Choose Document, Worksheet, Receipt, Whiteboard or ID card. Presets affect new photos. PDF import creates full-page image copies up to 2,400 pixels on the long edge. Original links, forms, signatures and text layers are discarded. Keep the source PDF.
+2. Adjust the corners, rotation and lighting. For ID copies, select exactly two sides for a single A4 PDF. The optional purpose watermark is flattened into this export. Originals in the library remain unmarked.
+3. Run OCR on one page in the editor or on all remaining pages. Choose English, Simplified Chinese, Traditional Chinese or mixed text. On the web, the first recognition button shows the download size before fetching the engine and language files from this site (4.5–9.2 MB). Reuse them offline or remove them under **OCR resources**. Cancellation keeps completed pages.
+4. Review the text. Copy it or export UTF-8 TXT in page order. Image changes clear that page’s text. Keep the same line count when correcting text for **Searchable PDF**. It places an invisible layer over the scan using detected line boxes. The first web export loads a 3.14 MB font and helper code. Try a searchable export online before going offline. Accuracy, unusual characters and complex layouts need manual review. Text edits leave the visible pixels unchanged.
+
+### Keep a local copy
+
+**Save a copy** stores original images (including photo metadata), edits and current text in IndexedDB. **Saved scans** can search names and folders, reopen a copy, rename, move, delete or clear documents, and show storage use. This library is unencrypted and accessible to others using this profile. Clearing site data, uninstalling or running low on space can remove it. Export important files separately. Closing a scan discards unsaved changes.
+
+## Mobile clients
+
+Capacitor bundles the interface, file save and system sharing for Android and iPhone/iPad. Android bundles Tesseract and its language files. iOS uses VisionKit capture and Vision OCR with device-dependent language support. The unsigned IPA requires personal signing. See [installation instructions](docs/MOBILE.md) and [release assets](https://github.com/elite19526520776-jpg/FileFree/releases). Physical devices and personal signing still need validation.
 
 ## Run locally
 
@@ -61,14 +72,14 @@ The Pages workflow supplies the repository link and base path automatically. For
 
 ## Privacy and limits
 
-The website keeps files and results in browser memory. Cache Storage holds app assets, and local storage holds only language and theme preferences. Mobile clients temporarily stage files in private app storage for system capture, recognition, saving and sharing. FileFree has no telemetry, upload endpoints, ads, or externally hosted fonts. The static hosting provider may log ordinary asset requests.
+The website keeps documents in memory unless you save a copy. Cache Storage holds app assets and optional OCR resources, and local storage holds only language and theme preferences. Mobile clients temporarily stage files in private app storage for system capture, recognition, saving and sharing. FileFree has no telemetry, upload endpoints, ads, or externally hosted fonts. The static hosting provider may log ordinary asset requests.
 
 - Browsers with Worker, OffscreenCanvas and createImageBitmap use the image worker. If those image capabilities fail, a local HTML Canvas fallback supports up to 16 megapixels. Service workers require HTTPS or localhost, and the browser can clear their cache.
 - Image limits are 24 MiB, 8,192 pixels per edge and 24 megapixels. PDF limits are 32 MiB per input and 300 pages per input or merged result. A batch supports 24 files and 80 MiB of input. Generated payloads are bounded. Individual limits can still exceed an older device's memory budget.
 - PNG compression is lossless at a fixed size. A byte target can lower dimensions and is not guaranteed. Encoder output varies across browsers. JPEG composites transparency on white. Animated images are unsupported.
 - PDFs with opening passwords are unsupported. Editing may remove forms, links, annotations, outlines, or document metadata, and invalidates digital signatures. Page operations provide no PDF sanitization guarantee.
 - Open a PDF preview or export while online before using the renderer offline. The renderer and its CMaps and font resources are cached as requested. A different PDF can require resources that have yet to be cached. Some embedded image codecs or fonts can reduce preview fidelity. Page numbering and keyboard reordering remain available when preview loading fails.
-- Mobile testing uses Chromium with a Pixel profile and WebKit with an iPhone profile. Physical phones have yet to be verified. See the [roadmap](ROADMAP.md) for HEIC, PDF compression, QR and OCR.
+- Mobile testing uses Chromium with a Pixel profile and WebKit with an iPhone profile. Physical phones have yet to be verified. See the [roadmap](ROADMAP.md) for HEIC, PDF compression, QR and reusable workflows.
 
 ## Architecture and integration
 

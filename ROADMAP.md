@@ -1,15 +1,15 @@
 # Roadmap
 
-## v0.4.0
+## v0.5.0
 
-FileFree Scan supports selected-page export, custom output order and iOS batch Vision OCR with editable TXT output.
+FileFree Scan supports local OCR, searchable PDF export, specialized capture modes, PDF page import and an opt-in local document library.
 
 ## Scan priorities
 
-1. Validate single-page and batch Vision OCR and VisionKit on self-signed iPhone and iPad builds. Add local web and Android OCR for English, Simplified Chinese, Traditional Chinese and mixed text. Show the size of optional language downloads and add model deletion and cancellation before enabling them. Validate text position, PDF rotation and embedded Chinese fonts before offering searchable PDF.
-2. Add worksheet, receipt, ID and whiteboard modes with explicit, reversible edits. Validate ID front/back layout and optional user-entered purpose watermark.
-3. Add opt-in IndexedDB document and folder management, search, re-edit and storage controls.
-4. Add saved local workflow presets that compose the file-processing stages.
+1. Validate OCR, searchable PDF alignment and memory use on physical Android phones, iPhones and iPads. Check Vision language availability, dense text, rotated receipts, highlights and mixed-language forms.
+2. Improve review of low-confidence lines and add side-by-side correction for difficult layouts.
+3. Evaluate explicit portable library backups with restore previews. Keep saving opt-in and preserve the distinction between originals and exported watermarked copies.
+4. Build reusable, local workflow presets for scanning, recognition, compression and export. Keep source files and recognized text out of preset definitions.
 
 Validate Android APK upgrades and iOS personal signing on physical devices. Check camera, torch, photo import, file saving, the native share sheet and low-memory conditions. Prioritize the web PWA on desktop while evaluating desktop installers.
 
