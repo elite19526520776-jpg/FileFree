@@ -115,7 +115,7 @@ export async function recognizeNative(blob: Blob, languages: VisionLanguage[], s
     signal.addEventListener('abort', cancel, { once: true });
     const result = await vision.recognize({ id, uri, languages });
     signal.throwIfAborted();
-    return result.lines.map(line => line.text).join('\n');
+    return result.lines;
   } finally {
     signal.removeEventListener('abort', cancel);
     await remove(folder);

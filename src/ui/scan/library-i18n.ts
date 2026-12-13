@@ -1,0 +1,43 @@
+const en = {
+  title: 'Saved scans', save: 'Save a copy', close: 'Close library', back: 'Back', cancel: 'Cancel',
+  saveLocal: 'Save on this device', rename: 'Rename or move', apply: 'Save changes', open: 'Open',
+  delete: 'Delete', clear: 'Delete all saved scans', replace: 'Replace current pages',
+  clearPrompt: 'Permanently delete every saved scan in all folders? The pages currently open will stay in the editor.',
+  deletePrompt: 'Permanently delete this saved scan?',
+  replacePrompt: 'Opening this scan replaces the current pages. Save a copy first to keep unsaved edits.',
+  original: 'This copy includes original photos, their metadata, page edits and recognized text. Anyone using this browser profile can open it.',
+  warning: 'Clearing site data, uninstalling the app or running low on space may erase saved scans. Export important files separately.',
+  empty: 'No saved scans on this device. Import or capture pages, then select Save a copy.',
+  none: 'No scans match these filters.', folder: 'Folder', name: 'Document name', search: 'Search names and folders',
+  any: 'All folders', unfiled: 'Unfiled', filter: 'Filter by folder', pages: 'Pages', images: 'Original images',
+  capacity: 'Estimated available space', stored: 'Saved on this device.', renamed: 'Document updated.',
+  removed: 'Saved scan deleted.', cleared: 'All saved scans deleted.', loading: 'Reading library…',
+  saving: 'Saving…', restoring: 'Opening pages…', updating: 'Updating library…',
+  quota: 'Storage is full. Export the document or free up space and try again.',
+  duplicate: 'This folder already contains a scan with that name. Choose a different name.',
+  error: 'Could not access the library. Check site storage permissions or close other tabs and try again.',
+  damaged: 'This saved scan is unavailable or damaged. The current pages are still open.',
+};
+
+const zh: Record<keyof typeof en, string> = {
+  title: '本机文档库', save: '保存副本', close: '关闭文档库', back: '返回', cancel: '取消',
+  saveLocal: '保存到本机', rename: '重命名或移动', apply: '保存修改', open: '打开',
+  delete: '删除', clear: '清空本机文档库', replace: '替换当前页面',
+  clearPrompt: '要永久删除所有文件夹中的已存扫描件吗？当前打开的页面会保留在编辑器中。',
+  deletePrompt: '要永久删除这份已存扫描件吗？',
+  replacePrompt: '打开这份扫描件会替换当前页面。如需保留尚未保存的修改，请先保存副本。',
+  original: '副本含原始照片、照片元数据、页面编辑和识别文字。使用同一浏览器配置的人也可查看。',
+  warning: '清理网站数据、卸载应用或存储空间不足都可能导致文档丢失。请另行导出重要文件。',
+  empty: '本机还没有已存扫描件。导入或拍摄页面后，选择“保存副本”。',
+  none: '未找到匹配的扫描件。', folder: '文件夹', name: '文档名称', search: '搜索文档名或文件夹',
+  any: '所有文件夹', unfiled: '未分类', filter: '按文件夹筛选', pages: '页数', images: '原图占用',
+  capacity: '预计可用空间', stored: '已保存到本机。', renamed: '已更新文档信息。',
+  removed: '已删除扫描件。', cleared: '已清空本机文档库。', loading: '正在读取文档库…',
+  saving: '正在保存…', restoring: '正在打开页面…', updating: '正在更新文档库…',
+  quota: '本机存储空间不足。请导出文档或释放空间后重试。',
+  duplicate: '该文件夹已有同名文档，请换一个名称。',
+  error: '无法访问文档库。请检查网站存储权限，或关闭其他标签页后重试。',
+  damaged: '已存扫描件已丢失或损坏。当前页面仍保留在编辑器中。',
+};
+
+export const libraryText = { en, 'zh-CN': zh };

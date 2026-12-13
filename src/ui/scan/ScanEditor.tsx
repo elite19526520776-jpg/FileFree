@@ -7,7 +7,6 @@ import { clamp, fullQuad, validQuad } from '../../core/scan/geometry';
 import type { Point, Quad } from '../../core/scan/geometry';
 import type { ScanEdits } from '../../core/scan/scan';
 import type { Translate } from '../../i18n';
-import { nativePlatform } from '../../native/platform';
 import { runJob } from '../../work/run';
 import { useObjectUrl } from '../files';
 import { Outline } from './Outline';
@@ -70,7 +69,7 @@ export default function ScanEditor({ page, t, close, save }: {
   }
 
   function update(event: PointerEvent<HTMLButtonElement>, index: number) {
-    if (drag.current?.id !== event.pointerId || !picture.current) return;
+    if (recognizing || drag.current?.id !== event.pointerId || !picture.current) return;
     const rect = picture.current.getBoundingClientRect();
     const point = { x: clamp((event.clientX - rect.left) / rect.width), y: clamp((event.clientY - rect.top) / rect.height) };
     setZoom({ ...point, width: rect.width, height: rect.height });
@@ -117,7 +116,7 @@ export default function ScanEditor({ page, t, close, save }: {
             <div className="scan-picture" ref={picture}>
               <img src={before} alt={t('before')} draggable={false} />
               <Outline quad={edits.quad} />
-              {edits.quad.map((point, index) => <button key={index} type="button" className="scan-corner"
+              {edits.quad.map((point, index) => <button key={index} type="button" disabled={recognizing} className="scan-corner"
                 style={{ left: point.x * 100 + '%', top: point.y * 100 + '%' }} aria-label={t(corners[index]!)}
                 onPointerDown={event => {
                   if (!event.isPrimary || event.button !== 0) return;
@@ -134,7 +133,7 @@ export default function ScanEditor({ page, t, close, save }: {
               }} />}
             </div>
           </div>}
-          <button type="button" className="text-button" onClick={() => change({ ...edits, quad: page.quad ?? fullQuad })}>
+          <button type="button" disabled={recognizing} className="text-button" onClick={() => change({ ...edits, quad: page.quad ?? fullQuad })}>
             {t('scanResetCorners')}
           </button>
         </>}
@@ -146,25 +145,25 @@ export default function ScanEditor({ page, t, close, save }: {
       </div>
       <fieldset className="panel scan-edit-settings">
         <legend>{t('scanFilter')}</legend>
-        <label>{t('scanFilter')}<select value={edits.filter} onChange={event => {
+        <label>{t('scanFilter')}<select disabled={recognizing} value={edits.filter} onChange={event => {
           change({ ...edits, filter: event.target.value as Filter });
           if (view === 'corners') setView('after');
         }}>{filters.map(filter => <option key={filter} value={filter}>{t(filter)}</option>)}</select></label>
         {(['brightness', 'contrast'] as const).map(field => <label key={field}>
           {t(field === 'brightness' ? 'scanBrightness' : 'scanContrast')} <output>{edits[field]}</output>
-          <input type="range" min={-50} max={50} value={edits[field]} onChange={event => {
+          <input type="range" disabled={recognizing} min={-50} max={50} value={edits[field]} onChange={event => {
             change({ ...edits, [field]: Number(event.target.value) });
             if (view === 'corners') setView('after');
           }} />
         </label>)}
-        <button type="button" className="button secondary" disabled={!history.length} onClick={() => {
+        <button type="button" className="button secondary" disabled={recognizing || !history.length} onClick={() => {
           const latest = history.at(-1);
           if (latest) { setEdits(latest); setHistory(history.slice(0, -1)); }
         }}><Undo2 size={16} />{t('scanUndo')}</button>
-        {nativePlatform() === 'ios' && <Suspense fallback={null}>
+        <Suspense fallback={null}>
           <NativeText pages={[{ ...page, edits, transcript }]} t={t} onBusy={setRecognizing}
             update={(_, result) => setTranscript(result)} />
-        </Suspense>}
+        </Suspense>
       </fieldset>
     </div>
     <footer className="scan-editor-footer">

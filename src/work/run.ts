@@ -36,6 +36,16 @@ async function runWorker<T extends WorkerJob>(
 export async function runJob<T extends Job>(
   job: T, signal: AbortSignal, progress?: (done: number, total: number) => void,
 ): Promise<JobResult<T>> {
+  if (job.kind === 'cardSheet') {
+    if (job.pages.length !== 2) throw new FileFreeError('settings');
+    const sides = await runJob({ kind: 'scanExport', pages: job.pages,
+      options: { format: 'image/jpeg', quality: .98, paper: 'original' } }, signal, done => progress?.(done, 3));
+    signal.throwIfAborted();
+    const { cardSheet } = await import('../core/scan/card');
+    const result = await cardSheet(sides.map(side => side.blob), job.watermark, job.quality, job.targetBytes, signal);
+    progress?.(3, 3);
+    return result as JobResult<T>;
+  }
   if (job.kind === 'pdfImage') {
     const { pdfToImages } = await import('../core/pdf-images');
     try {

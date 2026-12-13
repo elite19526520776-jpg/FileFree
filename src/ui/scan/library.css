@@ -1,0 +1,55 @@
+.library-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.scan-library {
+  position: fixed;
+  inset: 0;
+  width: min(640px, calc(100% - 24px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  overflow-wrap: anywhere;
+}
+.scan-library::backdrop { background: #141c18ac; }
+.scan-library header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px 10px 20px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+.scan-library h2 { font-size: 20px; font-weight: 740; letter-spacing: -.025em; }
+.scan-library h2:focus { outline: none; }
+.scan-library .library-body { display: grid; gap: 12px; border: none; border-radius: 0; font-size: 14px; }
+.library-body > *, .library-fields > label { min-width: 0; }
+.library-fields { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 10px; }
+.library-list:empty { display: none; }
+.library-list li { display: flex; align-items: center; gap: 10px; padding-block: 12px; border-top: 1px solid var(--line); }
+.library-file { color: var(--green); flex: none; }
+.library-info { flex: 1; min-width: 0; }
+.library-info strong { display: block; font-size: 15px; }
+.library-info span, .library-info time { display: block; color: var(--muted); font-size: 13px; }
+.scan-library .icon-button { min-width: 42px; min-height: 42px; }
+.scan-library .library-remove { color: var(--warning); }
+.scan-library .library-danger { background: var(--warning); color: var(--warning-bg); }
+.scan-library form .library-buttons { justify-content: flex-end; margin-top: 14px; }
+.library-empty { padding: 14px; border-radius: 10px; background: var(--soft); }
+.scan-library footer { display: flex; flex-wrap: wrap; gap: 6px 18px; border-top: 1px solid var(--line); padding-top: 14px; color: var(--muted); font-size: 13px; }
+.scan-library footer p { width: 100%; }
+@media (max-width: 520px) {
+  .library-fields { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .library-list li { flex-wrap: wrap; }
+  .library-list .library-buttons { width: 100%; }
+  .library-list .button { flex: 1; }
+  .library-list .library-file { display: none; }
+  .scan-library .library-buttons { gap: 5px; }
+}

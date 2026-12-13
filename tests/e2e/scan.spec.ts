@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { PDFDocument } from 'pdf-lib';
+import { PDFDict, PDFDocument, PDFName, PDFNumber, PDFRawStream } from 'pdf-lib';
 import { unzipSync } from 'fflate';
 import { output } from './fixtures';
 
@@ -78,9 +78,12 @@ test('edits, previews, reorders and exports a multi-page document and ZIP', asyn
   expect(pdf.getPage(0).getWidth()).toBeCloseTo(419.53);
   expect(pdf.getPage(1).getWidth()).toBeCloseTo(595.28);
 
+  await page.getByLabel('Pages to export').fill('2');
   await page.getByRole('button', { name: 'Rescan page 2' }).click();
   await input.setInputFiles(second);
   await expect(page.getByText('Page selected for retake')).toHaveCount(0);
+  await expect(page.getByLabel('Pages to export')).toHaveValue('2');
+  await page.getByLabel('Pages to export').clear();
   await expect(page.getByRole('heading', { name: 'Scanned pages (2)' })).toBeVisible();
   await page.getByRole('button', { name: 'Rotate page 2' }).click();
   await page.getByRole('combobox', { name: 'Filter', exact: true }).selectOption('scanGray');
@@ -176,7 +179,12 @@ test('imports and exports on an offline Pages subpath', async ({ page, context }
   await expect(page.getByText(/exceeds the target size/)).toBeVisible();
   const bytes = await output(page);
   expect(bytes.length).toBeGreaterThan(1);
-  expect((await PDFDocument.load(bytes)).getPageCount()).toBe(1);
+  const doc = await PDFDocument.load(bytes);
+  expect(doc.getPageCount()).toBe(1);
+  const objects = doc.getPage(0).node.Resources()!.lookup(PDFName.of('XObject'), PDFDict);
+  const image = objects.lookup(objects.keys()[0]!);
+  if (!(image instanceof PDFRawStream)) throw new Error('Missing page image');
+  expect(image.dict.lookup(PDFName.of('Height'), PDFNumber).asNumber()).toBeGreaterThan(150);
 });
 
 test('passes exported files to system share or download and revokes cleared thumbnail URLs', async ({ page }) => {

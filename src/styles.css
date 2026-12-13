@@ -255,6 +255,12 @@ fieldset legend { margin-bottom: 12px; }
   .hero { padding: 22px 18px; }
   .panel { padding: 13px; }
 }
+@media (max-width: 365px) {
+  .header-inner { gap: 6px; flex-wrap: wrap; padding-block: 8px; }
+  .brand { gap: 5px; font-size: 18px; }
+  .brand > span { width: 31px; height: 31px; }
+  .preference { gap: 2px; padding-inline: 4px; font-size: 13px; }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0s !important; animation-duration: 0s !important; }
 }

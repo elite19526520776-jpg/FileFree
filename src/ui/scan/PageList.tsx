@@ -56,7 +56,8 @@ export default function PageList({ pages, t, disabled, change, edit, retake }: {
             finish();
           }} onLostPointerCapture={finish}><GripVertical size={18} /></button>
         <Thumb page={page} />
-        <div className="row-label"><strong>{label}</strong><small>{t(page.edits.filter)} · {page.edits.turn}°</small></div>
+        <div className="row-label"><strong>{label}</strong><small>{t(page.edits.filter)} · {page.edits.turn}°
+          {page.transcript && ' · ' + t('scanOcrDone')}</small></div>
         <div className="scan-page-actions">
           <button type="button" className="icon-button" aria-label={t('scanEdit') + ' ' + (index + 1)}
             onClick={() => edit(page)} disabled={disabled}><Pencil size={16} /></button>
