@@ -17,7 +17,20 @@ suffix=
 
 BASE_PATH=/ npm run build
 npx --no-install cap sync android
-(cd android && bash ./gradlew :app:assembleRelease "-PfilefreeVersion=$version" "-PfilefreeVersionCode=$build" --no-daemon)
+(
+  cd android
+  for attempt in 1 2 3; do
+    if bash ./gradlew :app:assembleRelease "-PfilefreeVersion=$version" "-PfilefreeVersionCode=$build" \
+        --no-daemon 2>&1 | tee "$scratch/gradle.log"; then
+      break
+    fi
+    if [[ "$attempt" == 3 ]] || ! grep -Eq 'Received status code (429|502|503|504)|Read timed out|Connection reset' "$scratch/gradle.log"; then
+      exit 1
+    fi
+    echo "Transient Gradle download failure. Retrying in $((attempt * 20)) seconds."
+    sleep "$((attempt * 20))"
+  done
+)
 
 if [[ -n "${ANDROID_KEYSTORE_BASE64:-}" ]]; then
   : "${ANDROID_KEY_ALIAS:?Set ANDROID_KEY_ALIAS for the project signing key}"
