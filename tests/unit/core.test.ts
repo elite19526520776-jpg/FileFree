@@ -90,6 +90,16 @@ describe('image planning', () => {
     expect(result.width).toBeLessThan(90);
     expect(result.blob.size).toBeLessThanOrEqual(800);
   });
+  it('limits automatic downsampling for document scans without enlarging small inputs', async () => {
+    for (const edge of [320, 2400]) {
+      const result = await fitTarget({ width: edge / 2, height: edge }, .9, false, 1,
+        async (width, height, quality) => ({ size: width * height * quality, quality }),
+        { longEdge: 960, quality: .48 });
+      expect(result).toMatchObject({ targetMet: false, height: Math.min(960, edge), blob: { quality: .48 } });
+      expect(result.width * 2).toBe(result.height);
+    }
+  });
+
   it('returns honest failure when encoding cannot produce a small enough file', async () => {
     const result = await fitTarget({ width: 400, height: 200 }, .8, false, 1,
       async (width, height) => ({ size: 32 + width * height }));

@@ -3,6 +3,8 @@ import { fail } from './errors';
 import { processImage } from './image';
 import { parsePages, validateEdits } from './pages';
 import type { PageEdit } from './pages';
+import type { OcrLine } from './scan/scan';
+import type { createTextLayer } from './scan/text-layer';
 import { limits, readPdf, validateBatch } from './validation';
 
 export async function openPdf(file: Blob) {
@@ -83,12 +85,15 @@ export async function extractPdf(file: Blob, range: string, split: boolean,
 const paperSizes = { a4: [595.28, 841.89], a5: [419.53, 595.28], letter: [612, 792] } as const;
 export type Paper = 'original' | keyof typeof paperSizes;
 
-export async function createImagePdf(paper: Paper = 'original') {
+export async function createImagePdf(paper: Paper = 'original', searchable = false, signal?: AbortSignal) {
   if (paper !== 'original' && !Object.hasOwn(paperSizes, paper)) fail('settings');
+  signal?.throwIfAborted();
   const output = await fresh();
+  let layer: Awaited<ReturnType<typeof createTextLayer>> | undefined;
   let total = 0;
   return {
-    async add(jpeg: Blob) {
+    async add(jpeg: Blob, lines?: readonly OcrLine[]) {
+      signal?.throwIfAborted();
       total += jpeg.size;
       if (total > limits.outputBytes) fail('size');
       const image = await output.embedJpg(await jpeg.arrayBuffer());
@@ -103,9 +108,26 @@ export async function createImagePdf(paper: Paper = 'original') {
         height *= fit;
       }
       const page = output.addPage([pageWidth, pageHeight]);
-      page.drawImage(image, { x: (pageWidth - width) / 2, y: (pageHeight - height) / 2, width, height });
+      const bounds = { x: (pageWidth - width) / 2, y: (pageHeight - height) / 2, width, height };
+      page.drawImage(image, bounds);
+      if (searchable) {
+        // Wait for a rendered page. Browsers that fall back to HTML Canvas avoid
+        // downloading and parsing the entire font once in each execution context.
+        if (!layer) {
+          const module = await import('./scan/text-layer').catch(() => fail('scanFontError'));
+          signal?.throwIfAborted();
+          layer = await module.createTextLayer(output, signal);
+        }
+        layer.draw(page, bounds, lines);
+      }
     },
-    save: () => save(output),
+    save: async () => {
+      signal?.throwIfAborted();
+      if (searchable && !layer?.hasText()) fail('scanTextError');
+      const blob = await save(output);
+      signal?.throwIfAborted();
+      return blob;
+    },
   };
 }
 

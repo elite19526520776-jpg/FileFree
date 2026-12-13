@@ -54,6 +54,7 @@ export function cover(context: Pick<OffscreenCanvasRenderingContext2D, 'fillStyl
 export async function fitTarget<T extends { size: number }>(
   initial: { width: number; height: number }, quality: number, lossless: boolean,
   target: number | undefined, encode: (width: number, height: number, quality: number) => Promise<T>,
+  minimum = { longEdge: 1, quality: 0.05 },
 ) {
   let { width, height } = initial;
   let smallest: { blob: T; width: number; height: number } | undefined;
@@ -65,8 +66,8 @@ export async function fitTarget<T extends { size: number }>(
   for (let scale = 0; scale < 9; scale++) {
     const full = await attempt(quality);
     if (target === undefined || full.blob.size <= target) return { ...full, targetMet: true };
-    if (!lossless && quality > 0.05) {
-      let low = 0.05;
+    if (!lossless && quality > minimum.quality) {
+      let low = minimum.quality;
       let high = quality;
       let best = await attempt(low);
       if (best.blob.size <= target) {
@@ -79,11 +80,17 @@ export async function fitTarget<T extends { size: number }>(
         return { ...best, targetMet: true };
       }
     }
-    if (width === 1 && height === 1) break;
-    const factor = scale === 7 ? 1 / Math.max(width, height) :
+    const edge = Math.max(width, height);
+    if (edge <= minimum.longEdge) break;
+    const factor = scale === 7 ? 0 :
       Math.max(0.35, Math.min(0.85, Math.sqrt(target / (smallest?.blob.size ?? full.blob.size)) * 0.94));
-    width = Math.max(1, Math.floor(width * factor));
-    height = Math.max(1, Math.floor(height * factor));
+    if (Math.floor(edge * factor) <= minimum.longEdge) {
+      width = Math.max(1, Math.round(width * minimum.longEdge / edge));
+      height = Math.max(1, Math.round(height * minimum.longEdge / edge));
+    } else {
+      width = Math.max(1, Math.floor(width * factor));
+      height = Math.max(1, Math.floor(height * factor));
+    }
   }
   return { ...smallest!, targetMet: false };
 }

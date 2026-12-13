@@ -34,7 +34,8 @@ export function offline(): Plugin {
       await copyPdfAssets(root, output);
       const code = await readFile(new URL('./sw.js', import.meta.url), 'utf8');
       const files = (await readdir(output, { recursive: true, withFileTypes: true }))
-        .filter(item => item.isFile() && item.name !== 'sw.js')
+        // Only explicit OCR consent may populate the separately deletable resource cache.
+        .filter(item => item.isFile() && item.name !== 'sw.js' && item.parentPath !== join(output, 'ocr-assets'))
         .map(item => join(item.parentPath, item.name).slice(output.length + 1).replaceAll('\\', '/'))
         .sort();
       const hash = createHash('sha256').update(code);
@@ -43,7 +44,7 @@ export function offline(): Plugin {
         .replace('["__ASSETS__"]', JSON.stringify(files))
         .replace('["__OPTIONAL__"]', JSON.stringify(files.filter(file =>
           file.startsWith('pdf-assets/') || /^assets\/pdf(?:\.worker)?\.min-.*\.mjs$/.test(file) ||
-          /^assets\/(?:mobile|NativeText|web)-.*\.js$/.test(file))));
+          /^assets\/(?:mobile|web|text-layer|fontkit(?:\.es)?)-.*\.js$/.test(file))));
       await writeFile(join(output, 'sw.js'), worker);
     },
   };

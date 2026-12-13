@@ -5,3 +5,5 @@ export { parsePages, type PageEdit } from './pages';
 export { imageInfo, readImage, readPdf, limits, type ImageFormat } from './validation';
 export { zipFiles } from './names';
 export { FileFreeError, type ErrorCode } from './errors';
+export { checkScanBatch, exportScans, importScans, inspectScan, previewScan, scanLimits,
+  type OcrLine, type ScanEdits, type ScanOptions, type ScanSource } from './scan/scan';

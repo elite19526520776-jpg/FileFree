@@ -11,9 +11,13 @@ import type { Quad, Raster, Turn } from './geometry';
 
 export const scanLimits = { pages: 16, input: 64 * MiB, edge: 2400, preview: 900 };
 export type ScanEdits = { quad: Quad; turn: Turn; filter: Filter; brightness: number; contrast: number };
-export type ScanSource = { original: Blob; edits: ScanEdits };
+/** Line bounds are fractions of the corrected, rotated image, measured from the top left. */
+export type OcrLine = { text: string; x: number; y: number; width: number; height: number };
+export type ScanSource = { original: Blob; edits: ScanEdits; lines?: readonly OcrLine[] };
 export type ScanSample = { preview: Blob; thumb: Blob; quad: Quad | null };
-export type ScanOptions = { format: 'pdf' | 'image/jpeg' | 'image/png'; paper: Paper; quality: number; targetBytes?: number };
+export type ScanOptions = {
+  format: 'pdf' | 'image/jpeg' | 'image/png'; paper: Paper; quality: number; targetBytes?: number; searchable?: boolean;
+};
 type Encoded = { blob: Blob; width: number; height: number; targetMet: boolean };
 type RasterCanvas = HTMLCanvasElement | OffscreenCanvas;
 
@@ -133,7 +137,7 @@ async function render(page: ScanSource, format: 'image/jpeg' | 'image/png', qual
       signal?.throwIfAborted();
       if (blob.type !== format || !blob.size) fail('encode');
       return blob;
-    });
+    }, { longEdge: 960, quality: 0.48 });
   } finally { shrink(source); shrink(target); }
 }
 
@@ -148,13 +152,14 @@ export async function exportScans(pages: readonly ScanSource[], options: ScanOpt
   if (!['pdf', 'image/jpeg', 'image/png'].includes(format) || !Number.isFinite(quality) || quality < 0.01 || quality > 1 ||
     (targetBytes !== undefined && (!Number.isSafeInteger(targetBytes) || targetBytes < 1))) fail('settings');
 
+  if (options.searchable && format !== 'pdf') fail('settings');
   if (format === 'pdf') {
     const { createImagePdf } = await import('../pdf');
-    const pdf = await createImagePdf(paper);
+    const pdf = await createImagePdf(paper, options.searchable, signal);
     const budget = targetBytes === undefined ? undefined : Math.max(1, Math.floor((targetBytes - 1600) / pages.length) - 650);
     for (const [index, page] of pages.entries()) {
       const result = await render(page, 'image/jpeg', quality, scanLimits.edge, budget, signal);
-      await pdf.add(result.blob);
+      await pdf.add(result.blob, page.lines);
       progress?.(index + 1, pages.length);
     }
     signal?.throwIfAborted();
