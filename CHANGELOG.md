@@ -5,6 +5,7 @@
 - Turn photos and selected PDF pages into searchable PDFs. The new text layer uses OCR line positions and an embedded font subset. Correct text without changing the visible scan.
 - Run Tesseract on the web and Android in English, Simplified Chinese, Traditional Chinese or mixed mode. Web users can review download sizes, cancel recognition, reuse resources offline and remove the OCR cache. iOS continues to use Vision.
 - Add an opt-in on-device library with folders, search by name, storage estimates, re-editing and deletion. Saved copies include original image metadata and current recognized text. Export important files separately.
+- Verify packaged PDF font bytes in both mobile builds and OCR resources in the APK. Preserve the compressed font path through Android packaging.
 - Add a built-in example, worksheet, receipt, whiteboard and ID card presets, custom export names and an optional purpose watermark for a two-sided A4 ID sheet.
 - Preserve export selection when retaking a page. Lock image edits during OCR, keep corrected text only in saved transcripts and preserve ID sheet resolution even when a byte target cannot be met. Limit automatic downsampling on regular scans to protect document detail.
 - Add tests for mixed-language recognition and offline reuse, searchable PDF extraction and placement, local storage, cancellation and ID sheet output. Phone tests use browser profiles and a simulated iOS bridge. Physical devices and personal signing still need validation.

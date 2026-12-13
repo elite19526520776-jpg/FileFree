@@ -60,5 +60,8 @@ badging=$("$tools/aapt" dump badging "$output/$name")
 grep -Fq "versionCode='$build' versionName='$version'" <<< "$badging"
 unzip -p "$output/$name" assets/public/index.html > "$scratch/index.html"
 test -s "$scratch/index.html"
+for asset in dist/pdf-assets/text/unifont-15.0.06.bin dist/ocr-assets/*.bin; do
+  unzip -p "$output/$name" "assets/public/${asset#dist/}" | cmp - "$asset"
+done
 (cd "$output" && sha256sum "$name" > "$name.sha256")
 printf '%s\n' "$output/$name"

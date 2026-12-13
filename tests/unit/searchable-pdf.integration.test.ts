@@ -8,7 +8,7 @@ import { fullQuad } from '../../src/core/scan/geometry';
 import { exportScans } from '../../src/core/scan/scan';
 import type { OcrLine, ScanSource } from '../../src/core/scan/scan';
 
-const path = 'pdf-assets/text/unifont-15.0.06.ttf.gz';
+const path = 'pdf-assets/text/unifont-15.0.06.bin';
 const font = readFileSync('public/' + path);
 const line: OcrLine = { x: .15, y: .2, width: .6, height: .06, text: '中文测试 繁體 ABC' };
 const edits = { turn: 0, brightness: 0, contrast: 0, filter: 'scanOriginal', quad: fullQuad } as const;

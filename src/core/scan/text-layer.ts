@@ -9,7 +9,8 @@ import { fail } from '../errors';
 import type { OcrLine } from './scan';
 
 type Bounds = Omit<OcrLine, 'text'>;
-const fontPath = import.meta.env.BASE_URL + 'pdf-assets/text/unifont-15.0.06.ttf.gz';
+// Use an opaque extension so Android packaging preserves the gzip bytes and file name.
+const fontPath = import.meta.env.BASE_URL + 'pdf-assets/text/unifont-15.0.06.bin';
 const fontLength = 12_452_236;
 // Unifont's hhea ascent divided by unitsPerEm. pdf-lib 1.17 computes descenders
 // in unscaled font units, which shifts the baseline for fonts with a 1024-unit em.

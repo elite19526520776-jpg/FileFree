@@ -26,7 +26,8 @@ test "$(read_plist UIDeviceFamily:0)" = 1
 test "$(read_plist UIDeviceFamily:1)" = 2
 test -f "$app/public/index.html"
 test ! -e "$app/public/ocr-assets"
-test -d "$app/public/pdf-assets/text"
+font=pdf-assets/text/unifont-15.0.06.bin
+cmp "dist/$font" "$app/public/$font"
 test "$(xcrun lipo -archs "$exe")" = arm64
 xcrun vtool -show-build "$exe" | awk '$1 == "platform" && $2 == "IOS" { found=1 } END { exit !found }'
 test ! -e "$app/embedded.mobileprovision"
