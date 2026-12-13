@@ -2,7 +2,7 @@
 
 [Open FileFree online](https://elite19526520776-jpg.github.io/FileFree/)
 
-[简体中文](README.zh-CN.md) · v0.3.0 · MIT
+[简体中文](README.zh-CN.md) · v0.4.0 · MIT
 
 FileFree is a free, open-source browser toolbox for everyday image and PDF work. It runs without an account, backend, database, paid API, or API key.
 
@@ -28,7 +28,9 @@ Choose original page proportions, A4, A5 or Letter for image-only PDF export. A 
 
 ## Mobile clients
 
-The Capacitor clients bundle the same UI for Android and iPhone/iPad. iOS integrates VisionKit document capture and on-device Vision OCR for a single edited page, with editable text, copy and TXT export. Both clients use system file save and sharing. The iOS build is configured to produce an unsigned package for personal signing. See [self-signing and build instructions](docs/MOBILE.md) and [release assets](https://github.com/elite19526520776-jpg/FileFree/releases). Physical devices and personal signing still need validation.
+Leave **Pages to export** empty for the full scan, or enter an order such as `3, 1-2` for PDF or images. Adding, deleting or reordering pages resets the selection.
+
+The Capacitor clients bundle the same UI for Android and iPhone/iPad. Both clients use system file save and sharing. iOS adds VisionKit capture and Vision OCR. Recognize a single edited page or process the remaining pages in order. Cancel and resume within the same session. Copy or export the editable text as UTF-8 TXT in page list order, with a form feed between pages. Changing a page image clears its text. Save text before leaving the scanner. Vision language support depends on the device. The unsigned IPA requires personal signing. See [installation instructions](docs/MOBILE.md) and [release assets](https://github.com/elite19526520776-jpg/FileFree/releases). Physical devices and personal signing still need validation.
 
 ## Run locally
 

@@ -24,6 +24,8 @@ The UI retains original files, bounded preview blobs and edit parameters in memo
 
 ## Mobile distribution
 
+Scan export resolves a range against the current page list using the shared page parser. OCR works on the complete document independently of export selection. The iOS adapter renders and stages one corrected JPEG at a time. The workspace keeps transcripts in memory with the corresponding page ID and edit snapshot. Reordering preserves text, while replacing or changing a page invalidates its transcript. Cancellation stops the current request and leaves completed results available. The batch action skips completed pages, including manually edited or empty results. TXT uses UTF-8 with form feed separators.
+
 Capacitor packages the root-path web build. The native-only adapters load on demand. Swift bridges VisionKit scans, Apple Vision text recognition, and the iOS file picker. Android uses the shared WebView scanner and a Storage Access Framework picker. Both platforms stage export files in app-private caches and chunk binary bridge transfers. Native installs ship with offline assets. The website keeps its service worker and subpath routes.
 
 ## Image encoding

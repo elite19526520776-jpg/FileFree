@@ -2,7 +2,7 @@
 
 [在线使用 FileFree](https://elite19526520776-jpg.github.io/FileFree/)
 
-[English](README.md) · v0.3.0 · MIT
+[English](README.md) · v0.4.0 · MIT
 
 FileFree 是一款免费、开源的浏览器文件工具箱，适合日常图片和 PDF 处理。无需注册、后端、数据库、付费 API 或 API Key。
 
@@ -28,7 +28,9 @@ FileFree 是一款免费、开源的浏览器文件工具箱，适合日常图�
 
 ## 手机客户端
 
-Android 与 iPhone、iPad 通过 Capacitor 复用同一套界面。iOS 接入 VisionKit 文档扫描和 Vision 本机单页 OCR，可编辑、复制并导出 TXT。两个客户端均接入系统文件保存和分享。iOS 构建流程生成未签名包，供用户个人签名安装。见[自签与构建指南](docs/MOBILE.md)及 [GitHub Releases](https://github.com/elite19526520776-jpg/FileFree/releases)。真机和个人签名流程待验证。
+“要导出的页面”留空时导出全部，也可输入 `3, 1-2` 按指定顺序导出 PDF 或图片。增删页面、调整顺序后会重置选择。
+
+Android 与 iPhone、iPad 通过 Capacitor 复用同一套界面，均可调用系统保存和分享。iOS 接入 VisionKit 文档扫描和 Vision 本机 OCR，可在单页编辑中识别，也可批量识别剩余页面。取消后可在本次会话中继续。文字支持编辑、复制和导出 UTF-8 TXT，按扫描页列表排序，页间用换页符分隔。修改图像会清除该页文字，请在离开扫描工作台前导出。识别语言取决于系统 Vision。未签名 IPA 需个人签名安装。见[自签与构建指南](docs/MOBILE.md)及 [GitHub Releases](https://github.com/elite19526520776-jpg/FileFree/releases)。真机和个人签名流程待验证。
 
 ## 本地运行
 

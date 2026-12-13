@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0
+
+- Export selected scan pages as PDF, JPG or PNG in a custom order on the web, Android and iOS. Changing export settings clears obsolete downloads.
+- Added sequential iOS Vision OCR with progress, cancellation, retry of unfinished pages and editable text. Copy or export the document as UTF-8 TXT in scan order.
+- Fixed the Capacitor Swift bridge declarations that blocked the v0.3.0 IPA build. Android builds retry transient dependency download failures.
+- Added browser tests for page selection, cancellation, staged-file cleanup and TXT output using a simulated iOS bridge. Physical device testing and personal signing are pending.
+
 ## 0.3.0
 
 - Added Capacitor projects for Android and iOS, system file export and opt-in sharing, and iOS VisionKit scan capture and single-page Vision OCR with text edit, copy and TXT export.

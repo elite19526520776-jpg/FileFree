@@ -16,7 +16,7 @@ shasum -a 256 -c SHA256SUMS.txt
 ```
 
 ```powershell
-Get-FileHash .\FileFree-v0.3.0-ios-arm64-unsigned.ipa -Algorithm SHA256
+Get-FileHash .\FileFree-v0.4.0-ios-arm64-unsigned.ipa -Algorithm SHA256
 Get-Content .\SHA256SUMS.txt
 ```
 
@@ -49,13 +49,13 @@ bash scripts/build-android-apk.sh
 
 iOS 构建面向 `iphoneos` ARM64，工程最低部署版本为 iOS/iPadOS 15，包含 iPhone 和 iPad 设备家族。脚本验证平台、架构、设备家族、签名状态、归档布局及摘要。Android APK 经对齐、签名和签名校验，需使用更新的 Android System WebView 运行。启用兼容旧版的原地更新时，在 GitHub Actions 配置同一把自建 Android 私钥的 `ANDROID_KEYSTORE_BASE64`、`ANDROID_KEY_ALIAS`、`ANDROID_STORE_PASSWORD`、`ANDROID_KEY_PASSWORD`。使用密钥生成工具创建自己的签名密钥即可，无需购买证书。
 
-在 GitHub Actions 手动运行 **Mobile packages** 可检查构建并下载本次工作流产物。发布与 `package.json` 版本相同的正式 Release 后，工作流从该标签构建并附加 IPA、APK、源代码与摘要。配置使用公开仓库的标准 GitHub 托管运行器。 [GitHub 托管运行器计费](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)
+在 GitHub Actions 手动运行 **Mobile packages** 可检查构建并下载本次工作流产物。推荐在发布前核对工作流提交与标签目标一致，校验两个安装包的 SHA-256，再将它们与同一提交的源码归档和 `SHA256SUMS.txt` 一起上传到草稿。发布时若已包含四项资产，工作流会跳过重复打包。也可以发布与 `package.json` 版本相同的空白 Release，让工作流从该标签构建并附加资产。配置使用公开仓库的标准 GitHub 托管运行器。 [GitHub 托管运行器计费](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)
 
 ## 验证记录
 
 构建通过或浏览器测试通过都只证明对应的测试范围。自签安装和真机检查需另行记录设备、OS 版本、签名工具和结果。当前尚未完成 iPhone、iPad、Android 真机验证。推荐的最小验收流程如下。
 
 1. 在 iPhone 和 iPad 自签安装，两台设备分别核对首次权限允许、拒绝后导入、VisionKit 连续扫描、相册和文件选择。
-2. 用合成的简体中文、繁体中文和英文文档验证系统 Vision 实际识别。语言支持取决于系统 Vision。页面提供文字编辑、复制和 TXT 导出。
+2. 用合成的简体中文、繁体中文和英文文档验证系统 Vision 实际识别。单页编辑后保存文字，在“文档文字”中识别剩余页，中途取消并继续。检查调序后复制和 TXT 导出的顺序及换页符。语言支持取决于系统 Vision。
 3. 在飞行模式中导出两页 PDF，保存到「文件」，用系统阅读器检查页面顺序、画面和纸张规格。调用系统分享并确认文件能在接收方打开。
 4. 在 Android 上检查全新安装、相机拒绝后导入、系统文件保存、系统分享和飞行模式导出。若使用稳定签名，验证覆盖安装。
