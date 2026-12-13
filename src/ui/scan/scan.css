@@ -21,6 +21,8 @@
 .scan-batch { align-items: center; margin-top: 10px; }
 .scan-batch label { flex: 1 1 120px; }
 .scan-export { margin-top: 14px; }
+.scan-range { margin-bottom: 12px; }
+.scan-range input { max-width: 22rem; }
 .scan-export h2 { font-weight: 740; font-size: 17px; margin-bottom: 10px; }
 .scan-export-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr)); gap: 8px; }
 .scan-studio .job-status:not(:empty) { margin: 9px 0; }
@@ -46,7 +48,10 @@
 .scan-preview img { margin-inline: auto; }
 .scan-preview figcaption { font-size: 13px; color: var(--muted); }
 .scan-edit-settings { padding-top: 10px; }
-.scan-native-text { margin-top: 16px; padding-top: 10px; border-top: 1px solid var(--line); }
+.scan-native-text { display: grid; gap: 8px; min-width: 0; }
+.scan-edit-settings .scan-native-text { margin-top: 16px; padding-top: 10px; border-top: 1px solid var(--line); }
+.scan-native-text .scan-batch { align-items: end; margin-top: 0; }
+.scan-native-text progress { max-width: 100%; }
 .scan-native-text textarea { display: block; width: 100%; border: 1px solid var(--line); background: var(--canvas); padding: 6px; margin: 5px 0; }
 @media (min-width: 800px) {
   .scan-layout { grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); }

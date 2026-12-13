@@ -1,7 +1,8 @@
-import { useRef, useState } from 'react';
+import { lazy, Suspense, useRef, useState } from 'react';
 import type { ChangeEvent } from 'react';
 import { ArrowLeft, Camera, Images, ScanLine, Share2, SwitchCamera, Zap } from 'lucide-react';
 import { errorCode } from '../../core/errors';
+import { parsePages } from '../../core/pages';
 import { filters } from '../../core/scan/enhance';
 import type { Filter } from '../../core/scan/enhance';
 import { fullQuad } from '../../core/scan/geometry';
@@ -20,6 +21,7 @@ import { useCamera } from './useCamera';
 import './scan.css';
 
 const accepted = '.jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp';
+const NativeText = lazy(() => import('./NativeText'));
 
 function ScanStatus({ runner, t }: { runner: ReturnType<typeof useJob>; t: Translate }) {
   return <>
@@ -46,6 +48,8 @@ export default function ScanStudio({ t, language }: { t: Translate; language: La
   const [paper, setPaper] = useState<ScanOptions['paper']>('a4');
   const [quality, setQuality] = useState(88);
   const [target, setTarget] = useState('');
+  const [range, setRange] = useState('');
+  const [recognizing, setRecognizing] = useState(false);
   const [outputs, setOutputs] = useState<Output[]>([]);
   const [archive, setArchive] = useState<Output>();
   const imageInput = useRef<HTMLInputElement>(null);
@@ -54,12 +58,20 @@ export default function ScanStudio({ t, language }: { t: Translate; language: La
   const runner = useJob();
   const camera = useCamera();
   const platform = nativePlatform();
-  const busy = !!runner.busy || taking;
+  const busy = !!runner.busy || taking || recognizing;
+  let selection = pages;
+  if (range.trim()) {
+    try {
+      selection = parsePages(range.replace(/[–—]/g, '-'), pages.length).map(index => pages[index]!);
+    } catch { selection = []; }
+  }
 
   function clearOutput() { setOutputs([]); setArchive(undefined); }
 
   function change(next: StudioPage[]) {
-    setPages(next);
+    if (next.length !== pages.length || next.some((page, index) => page.id !== pages[index]?.id)) setRange('');
+    setPages(next.map(page => page.transcript && page.transcript.edits !== page.edits
+      ? { ...page, transcript: undefined } : page));
     if (retake !== undefined && !next.some(page => page.id === retake)) setRetake(undefined);
     clearOutput();
     runner.reset();
@@ -115,10 +127,11 @@ export default function ScanStudio({ t, language }: { t: Translate; language: La
   }
 
   function exportPages() {
+    if (!selection.length || busy) return;
     setPhase('export');
     clearOutput();
     void runner.start({
-      kind: 'scanExport', pages: pages.map(({ original, edits }) => ({ original, edits })),
+      kind: 'scanExport', pages: selection.map(({ original, edits }) => ({ original, edits })),
       options: { format, paper, quality: quality / 100, targetBytes: target ? Math.round(Number(target) * 1000) : undefined },
     }, 'working', setOutputs);
   }
@@ -231,9 +244,26 @@ export default function ScanStudio({ t, language }: { t: Translate; language: La
         </> : <p className="hint">{t('scanEmpty')}</p>}
       </section>
     </div>
+    {platform === 'ios' && pages.length > 0 && <Suspense fallback={null}>
+      <section className="panel scan-export" aria-label={t('scanOcrTitle')}>
+        <h2>{t('scanOcrTitle')}</h2>
+        <NativeText pages={pages} t={t} batch disabled={!!runner.busy || taking || camera.waiting || !!editing}
+          onBusy={value => { if (value) camera.stop(); setRecognizing(value); }}
+          update={(id, transcript) => setPages(current => current.map(item =>
+            item.id === id && item.edits === transcript.edits ? { ...item, transcript } : item))} />
+      </section>
+    </Suspense>}
     <section className="panel scan-export" aria-label={t('scanExport')}>
       <h2>{t('scanExport')}</h2>
-      <fieldset disabled={busy || !pages.length}>
+      <fieldset disabled={busy || !pages.length} onChange={clearOutput}>
+        {pages.length > 1 && <div className="scan-range">
+          <label>{t('pageRange')}<input value={range} maxLength={100} placeholder={t('allPages')}
+            aria-invalid={!selection.length} aria-describedby="scan-range-help"
+            onChange={event => setRange(event.target.value)} /></label>
+          <p id="scan-range-help" className={selection.length ? 'hint' : 'warning'} role="status">
+            {selection.length ? t('scanRangeHelp') : t('scanRangeError')} ({selection.length}/{pages.length})
+          </p>
+        </div>}
         <div className="scan-export-fields">
           <label>{t('format')}<select value={format} onChange={event => setFormat(event.target.value as ScanOptions['format'])}>
             <option value="pdf">PDF</option><option value="image/jpeg">{t('jpeg')}</option>
@@ -249,7 +279,7 @@ export default function ScanStudio({ t, language }: { t: Translate; language: La
             min={1} max={100} value={quality} onChange={event => setQuality(Number(event.target.value))} /></label>}
         </div>
         <p className="hint">{t('scanTargetHint')}</p>
-        <button className="button primary" onClick={exportPages}>{t('scanExport')}</button>
+        <button className="button primary" disabled={!selection.length} onClick={exportPages}>{t('scanExport')}</button>
       </fieldset>
       {phase === 'export' && <ScanStatus runner={runner} t={t} />}
     </section>
@@ -260,8 +290,8 @@ export default function ScanStudio({ t, language }: { t: Translate; language: La
         <Share2 size={17} />{t('scanShare')}
       </button>
     </>}
-    {editing && <ScanEditor key={editing.id} page={editing} t={t} close={() => setEditing(undefined)} save={edits => {
-      change(pages.map(item => item.id === editing.id ? { ...item, previous: item.edits, edits } : item));
+    {editing && <ScanEditor key={editing.id} page={editing} t={t} close={() => setEditing(undefined)} save={(edits, transcript) => {
+      change(pages.map(item => item.id === editing.id ? { ...item, previous: item.edits, edits, transcript } : item));
       setEditing(undefined);
     }} />}
   </article>;

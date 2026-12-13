@@ -97,6 +97,34 @@ test('edits, previews, reorders and exports a multi-page document and ZIP', asyn
   expect(two!.readUInt32BE(16)).toBeGreaterThan(two!.readUInt32BE(20));
 });
 
+test('exports scan ranges in order and clears obsolete downloads', async ({ page }) => {
+  await page.goto('tools/scan/');
+  await page.locator('input[type=file]').first().setInputFiles([
+    await documentImage(page, 420, 260, 'landscape.png'),
+    await documentImage(page, 260, 420, 'portrait.png'),
+  ]);
+  const range = page.getByLabel('Pages to export');
+  const submit = page.getByRole('button', { name: 'Export scans', exact: true });
+  await range.fill('2-3');
+  await expect(submit).toBeDisabled();
+  await expect(range).toHaveAttribute('aria-invalid', 'true');
+  await range.fill('2，1,2');
+  await submit.click();
+  const pdf = await PDFDocument.load(await output(page));
+  expect(pdf.getPageCount()).toBe(2);
+  expect(pdf.getPage(0).getHeight()).toBeGreaterThan(pdf.getPage(0).getWidth());
+  expect(pdf.getPage(1).getHeight()).toBeLessThan(pdf.getPage(1).getWidth());
+  await range.fill('2');
+  await expect(page.getByRole('button', { name: 'Download', exact: true })).toHaveCount(0);
+  await page.getByLabel('Output format').selectOption('image/png');
+  await submit.click();
+  const image = await output(page);
+  expect(image.readUInt32BE(16)).toBeLessThan(image.readUInt32BE(20));
+  await page.getByRole('button', { name: 'Move up Page 2' }).click();
+  await expect(range).toHaveValue('');
+  await expect(page.getByRole('button', { name: 'Download', exact: true })).toHaveCount(0);
+});
+
 test('handles denied camera permissions and damaged or oversized images', async ({ page }) => {
   await page.addInitScript(() => {
     const media = {

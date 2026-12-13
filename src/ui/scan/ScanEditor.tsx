@@ -11,7 +11,7 @@ import { nativePlatform } from '../../native/platform';
 import { runJob } from '../../work/run';
 import { useObjectUrl } from '../files';
 import { Outline } from './Outline';
-import type { StudioPage } from './types';
+import type { StudioPage, Transcript } from './types';
 
 const NativeText = lazy(() => import('./NativeText'));
 const corners = ['scanCorner1', 'scanCorner2', 'scanCorner3', 'scanCorner4'] as const;
@@ -24,12 +24,14 @@ function replaceCorner(edits: ScanEdits, index: number, point: Point): ScanEdits
 }
 
 export default function ScanEditor({ page, t, close, save }: {
-  page: StudioPage; t: Translate; close: () => void; save: (edits: ScanEdits) => void;
+  page: StudioPage; t: Translate; close: () => void; save: (edits: ScanEdits, transcript?: Transcript) => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const picture = useRef<HTMLDivElement>(null);
   const drag = useRef<{ id: number; snapshot: ScanEdits }>(null);
   const [edits, setEdits] = useState(page.edits);
+  const [transcript, setTranscript] = useState(page.transcript);
+  const [recognizing, setRecognizing] = useState(false);
   const [history, setHistory] = useState<ScanEdits[]>(page.previous ? [page.previous] : []);
   const [zoom, setZoom] = useState<Point & { width: number; height: number }>();
   const [view, setView] = useState<'corners' | 'after' | 'compare'>('corners');
@@ -160,12 +162,14 @@ export default function ScanEditor({ page, t, close, save }: {
           if (latest) { setEdits(latest); setHistory(history.slice(0, -1)); }
         }}><Undo2 size={16} />{t('scanUndo')}</button>
         {nativePlatform() === 'ios' && <Suspense fallback={null}>
-          <NativeText page={{ original: page.original, edits }} t={t} />
+          <NativeText pages={[{ ...page, edits, transcript }]} t={t} onBusy={setRecognizing}
+            update={(_, result) => setTranscript(result)} />
         </Suspense>}
       </fieldset>
     </div>
     <footer className="scan-editor-footer">
-      <button type="button" className="button primary" onClick={() => save(edits)}>{t('scanSaveEdit')}</button>
+      <button type="button" className="button primary" disabled={recognizing}
+        onClick={() => save(edits, transcript)}>{t('scanSaveEdit')}</button>
     </footer>
   </dialog>;
 }
