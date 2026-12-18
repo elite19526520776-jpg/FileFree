@@ -1,4 +1,5 @@
 export type ErrorCode = 'empty' | 'type' | 'size' | 'pixels' | 'fallbackPixels' | 'count' | 'decode' |
+  'scanOcrError' | 'scanOcrUnavailable' | 'scanOcrEmpty' |
   'encode' | 'settings' | 'pages' | 'scanCorners' | 'scanBatchLimit' | 'scanNativeError' | 'scanFontError' |
   'scanTextError' | 'pdfExportLimit' | 'pdfAssets' | 'pdf' | 'unsupported' | 'timeout' | 'unknown';
 

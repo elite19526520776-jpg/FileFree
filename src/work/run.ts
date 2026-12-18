@@ -36,6 +36,10 @@ async function runWorker<T extends WorkerJob>(
 export async function runJob<T extends Job>(
   job: T, signal: AbortSignal, progress?: (done: number, total: number) => void,
 ): Promise<JobResult<T>> {
+  if (job.kind === 'workflow') {
+    const { runWorkflow } = await import('./workflow');
+    return await runWorkflow(job, signal, progress) as JobResult<T>;
+  }
   if (job.kind === 'cardSheet') {
     if (job.pages.length !== 2) throw new FileFreeError('settings');
     const sides = await runJob({ kind: 'scanExport', pages: job.pages,

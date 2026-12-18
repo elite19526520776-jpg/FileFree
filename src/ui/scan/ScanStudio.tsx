@@ -1,7 +1,7 @@
 import { lazy, Suspense, useRef, useState } from 'react';
 import type { ChangeEvent } from 'react';
 import { ArrowLeft, BookOpen, Camera, FilePlus2, FileText, IdCard, Images, Presentation, Receipt,
-  ScanLine, ScanText, Share2, SwitchCamera, Zap } from 'lucide-react';
+  ScanLine, ScanText, Share2, SwitchCamera, Workflow, Zap } from 'lucide-react';
 import { errorCode } from '../../core/errors';
 import { safeName } from '../../core/names';
 import { parsePages } from '../../core/pages';
@@ -21,6 +21,7 @@ import Library from './Library';
 import PdfImport from './PdfImport';
 import Sample from './Sample';
 import ScanEditor from './ScanEditor';
+import WorkflowDialog from './WorkflowDialog';
 import { positionedText } from './transcript';
 import type { StudioPage } from './types';
 import { useCamera } from './useCamera';
@@ -65,6 +66,8 @@ export default function ScanStudio({ t, language }: { t: Translate; language: La
   const [recognizing, setRecognizing] = useState(false);
   const [mode, setMode] = useState<typeof modes[number]>(modes[0]);
   const [showLibrary, setShowLibrary] = useState(false);
+  const [showWorkflow, setShowWorkflow] = useState(false);
+  const [workflowResult, setWorkflowResult] = useState(0);
   const [pdfFile, setPdfFile] = useState<File>();
   const [searchable, setSearchable] = useState(false);
   const [card, setCard] = useState(false);
@@ -79,7 +82,7 @@ export default function ScanStudio({ t, language }: { t: Translate; language: La
   const runner = useJob();
   const camera = useCamera();
   const platform = nativePlatform();
-  const busy = !!runner.busy || taking || recognizing || showLibrary || !!pdfFile;
+  const busy = !!runner.busy || taking || recognizing || showLibrary || showWorkflow || !!pdfFile;
   let selection = pages;
   if (range.trim()) {
     try {
@@ -94,7 +97,19 @@ export default function ScanStudio({ t, language }: { t: Translate; language: La
   const canExport = selection.length > 0 && (!cardSheet || selection.length === 2) &&
     (format !== 'pdf' || cardSheet || !searchable || canSearch);
   const downloadName = fileName.trim() ? safeName(fileName.trim().slice(0, 96)) : '';
-  function clearOutput() { setOutputs([]); setArchive(undefined); }
+  function clearOutput() { setOutputs([]); setArchive(undefined); setWorkflowResult(0); }
+
+  function receiveOutputs(items: Output[]) {
+    setOutputs(downloadName ? items.map((item, index) => ({
+      ...item, name: downloadName + (items.length > 1 ? '-' + (index + 1) : '') + item.name.slice(item.name.lastIndexOf('.')),
+    })) : items);
+  }
+
+  function openWorkflow() {
+    camera.stop();
+    runner.reset();
+    setShowWorkflow(true);
+  }
 
   function selectMode(next: typeof modes[number]) {
     setMode(next);
@@ -189,9 +204,7 @@ export default function ScanStudio({ t, language }: { t: Translate; language: La
     const options = { quality: quality / 100, targetBytes: target ? Math.round(Number(target) * 1000) : undefined };
     void runner.start(cardSheet ? { kind: 'cardSheet', pages: source, watermark, ...options } : {
       kind: 'scanExport', pages: source, options: { format, paper, searchable: includeText, ...options },
-    }, 'working', items => setOutputs(downloadName ? items.map((item, index) => ({
-      ...item, name: downloadName + (items.length > 1 ? '-' + (index + 1) : '') + item.name.slice(item.name.lastIndexOf('.')),
-    })) : items));
+    }, 'working', receiveOutputs);
   }
 
   function zip() {
@@ -231,19 +244,32 @@ export default function ScanStudio({ t, language }: { t: Translate; language: La
         <div className="tool-icon"><ScanLine size={26} aria-hidden="true" /></div>
         <div><h1>{t('scan')}</h1><p>{t('scanDesc')}</p></div>
       </div>
-      <Library pages={pages} language={language} disabled={busy || !!editing}
-        onBusy={value => { if (value) camera.stop(); setShowLibrary(value); }}
-        onOpen={(items, name) => {
-          change(items.map(item => ({ ...item, id: ++sequence.current })));
-          selectMode(modes[0]);
-          setPhase('capture');
-          setRange('');
-          setFileName(name);
-          setWatermark('');
-          setSearchable(false);
-          setRetake(undefined);
-        }} />
+      <div className="library-buttons">
+        <button type="button" className="button secondary" disabled={busy || !!editing}
+          onClick={openWorkflow}><Workflow size={17} />{t('flowTitle')}</button>
+        <Library pages={pages} language={language} disabled={busy || !!editing}
+          onBusy={value => { if (value) camera.stop(); setShowLibrary(value); }}
+          onOpen={(items, name) => {
+            change(items.map(item => ({ ...item, id: ++sequence.current })));
+            selectMode(modes[0]);
+            setPhase('capture');
+            setRange('');
+            setFileName(name);
+            setWatermark('');
+            setSearchable(false);
+            setRetake(undefined);
+          }} />
+      </div>
     </div>
+    {showWorkflow && <WorkflowDialog t={t} language={language} pages={selection} total={pages.length}
+      order={selection.map(page => pages.indexOf(page) + 1)} protectCard={cardSheet} watermark={watermark}
+      close={() => setShowWorkflow(false)} complete={items => {
+        setShowWorkflow(false);
+        setPhase('export');
+        setArchive(undefined);
+        setWorkflowResult(previous => previous + 1);
+        receiveOutputs(items);
+      }} />}
     <div className="scan-modes" role="group" aria-label={t('scanModes')}>
       {modes.map(item => <button type="button" key={item.label} disabled={busy} aria-pressed={mode === item}
         onClick={() => selectMode(item)}><item.icon size={18} />{t(item.label)}</button>)}
@@ -347,7 +373,7 @@ export default function ScanStudio({ t, language }: { t: Translate; language: La
       <section className={pages.length ? 'panel scan-export' : 'scan-cache-only'} aria-label={t('scanOcrTitle')}>
         {pages.length > 0 && <h2><ScanText size={19} />{t('scanOcrTitle')}</h2>}
         <NativeText key={pages.length ? 'pages' : 'empty'} pages={pages} t={t} batch
-          disabled={!!runner.busy || taking || camera.waiting || !!editing || showLibrary || !!pdfFile}
+          disabled={!!runner.busy || taking || camera.waiting || !!editing || showLibrary || showWorkflow || !!pdfFile}
           onBusy={value => { if (value) camera.stop(); setRecognizing(value); }}
           update={(id, transcript) => {
             clearOutput();
@@ -400,11 +426,16 @@ export default function ScanStudio({ t, language }: { t: Translate; language: La
             {!platform && canSearch && ' ' + t('scanFontHint')}</p>
         </>}
         <p className="hint">{t(cardSheet ? 'scanCardTargetHint' : 'scanTargetHint')}</p>
-        <button className="button primary" disabled={!canExport} onClick={exportPages}>{t('scanExport')}</button>
+        <div className="library-buttons">
+          <button className="button primary" disabled={!canExport} onClick={exportPages}>{t('scanExport')}</button>
+          <button type="button" className="button secondary" onClick={openWorkflow}>
+            <Workflow size={17} />{t('flowTitle')}</button>
+        </div>
       </fieldset>
       {phase === 'export' && <ScanStatus runner={runner} t={t} />}
     </section>}
     {!!outputs.length && <>
+      {workflowResult > 0 && <h2 className="flow-result" tabIndex={-1} key={workflowResult} ref={focusResult}>{t('flowResult')}</h2>}
       <Results outputs={outputs} disabled={busy} t={t} language={language} zip={zip} archive={archive}
         targetMiss={t('scanTargetMiss')} />
       <button type="button" className="button secondary scan-share" onClick={() => void share()} disabled={busy}>
@@ -416,4 +447,13 @@ export default function ScanStudio({ t, language }: { t: Translate; language: La
       setEditing(undefined);
     }} />}
   </article>;
+}
+
+function focusResult(heading: HTMLHeadingElement | null) {
+  if (!heading) return;
+  const frame = requestAnimationFrame(() => {
+    heading.focus({ preventScroll: true });
+    heading.scrollIntoView({ block: 'start' });
+  });
+  return () => cancelAnimationFrame(frame);
 }
