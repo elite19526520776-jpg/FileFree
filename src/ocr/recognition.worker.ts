@@ -40,7 +40,9 @@ function readLines(width: number, height: number): OcrLine[] {
       const { x0, y0, x1, y1 } = iterator.getBoundingBox(level);
       const x = Math.max(0, x0 / width), y = Math.max(0, y0 / height);
       const right = Math.min(1, x1 / width), bottom = Math.min(1, y1 / height);
-      if (right > x && bottom > y) lines.push({ text, x, y, width: right - x, height: bottom - y });
+      const score = iterator.Confidence(level);
+      const confidence = score >= 0 && score <= 100 ? Math.round(score) : undefined;
+      if (right > x && bottom > y) lines.push({ text, x, y, width: right - x, height: bottom - y, confidence });
     } while (iterator.Next(level));
   } finally {
     core.destroy(iterator);

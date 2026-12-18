@@ -24,6 +24,10 @@ describe('saved scan validation', () => {
     expect(() => checkSavedPages(Array.from({ length: 17 }, savedPage))).toThrow();
     expect(() => checkSavedPages([{ ...page, original: new Blob() }])).toThrow();
     expect(() => checkSavedPages([{ ...page, edits: { ...page.edits, contrast: Infinity } }])).toThrow();
+    page.transcript!.lines![0]!.confidence = 110;
+    expect(() => checkSavedPages([page])).toThrow();
+    page.transcript!.lines![0]!.confidence = 72;
+    expect(checkSavedPages([page])).toBe(6);
     expect(() => checkSavedPages([{ ...page, edits: { ...page.edits,
       quad: [fullQuad[0], fullQuad[1], fullQuad[0], fullQuad[2]] } }])).toThrow();
     page.transcript!.lines![0]!.height = 2;

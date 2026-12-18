@@ -192,9 +192,10 @@ final class FileFreeVisionPlugin: CAPPlugin, CAPBridgedPlugin, VNDocumentCameraV
                 }
                 try VNImageRequestHandler(url: url, options: [:]).perform([request])
                 let lines: [[String: Any]] = (request.results ?? []).compactMap { observation in
-                    guard let text = observation.topCandidates(1).first?.string else { return nil }
+                    guard let candidate = observation.topCandidates(1).first else { return nil }
                     let bounds = observation.boundingBox
-                    return ["text": text, "x": bounds.minX, "y": 1 - bounds.maxY,
+                    return ["text": candidate.string, "confidence": Int((candidate.confidence * 100).rounded()),
+                            "x": bounds.minX, "y": 1 - bounds.maxY,
                             "width": bounds.width, "height": bounds.height]
                 }
                 call.resolve(["lines": lines])

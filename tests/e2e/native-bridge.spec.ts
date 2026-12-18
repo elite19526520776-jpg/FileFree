@@ -58,7 +58,7 @@ async function openScanner(page: Page, interrupt = false) {
               }
               if (interrupt && state.calls === 3) throw new Error('Simulated Vision failure');
               if (interrupt && state.calls === 4) return { lines: [{ text: '第二頁' }] };
-              return { lines: [{ text: '合成簡體和繁體 ABC', x: .2, y: .2, width: .7, height: .05 }] };
+              return { lines: [{ text: '合成簡體和繁體 ABC', x: .2, y: .2, width: .7, height: .05, confidence: 70 }] };
             case 'FileFreeVision.cancelRecognition':
               if (waiting?.id === args.id) { state.cancelled++; waiting.reject(); waiting = undefined; }
               break;
@@ -90,7 +90,11 @@ test('mock iOS bridge imports, OCRs and saves scans without contacting a server'
   await editor.getByRole('button', { name: 'Recognize text on device' }).click();
   const text = editor.getByLabel('Recognized text');
   await expect(text).toHaveValue('合成簡體和繁體 ABC');
-  await text.fill('测试測試 ABC');
+  await editor.getByRole('button', { name: 'Review lines' }).click();
+  const review = page.getByRole('dialog', { name: 'Review lines' });
+  await expect(review.getByRole('button', { name: 'Next score below 80 (1)' })).toBeVisible();
+  await review.getByLabel('Corrected line').fill('测试測試 ABC');
+  await review.getByRole('button', { name: 'Apply corrections' }).click();
   await editor.getByRole('button', { name: 'Copy text' }).click();
   await expect(editor.getByText('Text copied.')).toBeVisible();
   await editor.getByRole('button', { name: 'Save edits' }).click();

@@ -33,6 +33,7 @@ function checkEntry(entry: ScanEntry) {
 
 function validLine(line: OcrLine) {
   return typeof line.text === 'string' && line.text.length <= 100_000 &&
+    (line.confidence === undefined || (Number.isFinite(line.confidence) && line.confidence >= 0 && line.confidence <= 100)) &&
     [line.x, line.y, line.width, line.height].every(Number.isFinite) &&
     line.x >= 0 && line.y >= 0 && line.width > 0 && line.height > 0 &&
     line.x + line.width <= 1.00001 && line.y + line.height <= 1.00001;

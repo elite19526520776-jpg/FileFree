@@ -33,7 +33,25 @@ test('recognizes mixed Chinese and English offline, edits PDF text and removes m
   await expect(searchable).toBeEnabled();
   await text.fill(original + '\nExtra line');
   await expect(searchable).toBeDisabled();
-  await text.fill(original.replace('1234', '7890'));
+  const review = document.getByRole('button', { name: /Review lines/ });
+  await expect(review).toHaveCount(0);
+  await text.fill(original);
+  await review.click();
+  const proof = page.getByRole('dialog', { name: 'Review lines' });
+  await expect(proof.getByText(/OCR confidence \d+\/100/)).toBeVisible();
+  await expect(proof.getByRole('region', { name: 'Magnified line' })).toBeVisible();
+  const field = proof.getByLabel('Corrected line');
+  await field.fill('discard me');
+  await proof.getByRole('button', { name: 'Cancel' }).last().click();
+  await expect(text).toHaveValue(original);
+  await review.click();
+  const parts = original.split('\n');
+  const line = parts.findIndex(part => part.includes('1234'));
+  for (let index = 0; index < line; index++) await proof.getByRole('button', { name: 'Next line' }).click();
+  await expect(field).toHaveValue(parts[line]!);
+  await field.fill(parts[line]!.replace('1234', '7890'));
+  await proof.getByRole('button', { name: 'Apply corrections' }).click();
+  await expect(text).toHaveValue(original.replace('1234', '7890'));
   await searchable.check();
   const submit = page.getByRole('button', { name: 'Export scans', exact: true });
   await submit.click();
@@ -46,6 +64,12 @@ test('recognizes mixed Chinese and English offline, edits PDF text and removes m
       return items.flatMap(item => 'str' in item ? [item.str] : []).join('');
     } finally { await pdf.destroy(); }
   }
+  expect(await extracted()).toContain('Local test 7890');
+  await page.getByRole('button', { name: 'Quick workflows' }).first().click();
+  const workflow = page.getByRole('dialog', { name: 'Quick workflows' });
+  await workflow.getByRole('button', { name: 'Searchable contract' }).click();
+  await workflow.getByRole('button', { name: 'Run workflow' }).click();
+  await expect(page.getByRole('heading', { name: 'Workflow result' })).toBeVisible();
   expect(await extracted()).toContain('Local test 7890');
   await page.getByRole('button', { name: 'Save a copy' }).click();
   const modal = page.getByRole('dialog');

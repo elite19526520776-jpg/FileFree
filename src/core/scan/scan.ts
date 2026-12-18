@@ -12,7 +12,11 @@ import type { Quad, Raster, Turn } from './geometry';
 export const scanLimits = { pages: 16, input: 64 * MiB, edge: 2400, preview: 900 };
 export type ScanEdits = { quad: Quad; turn: Turn; filter: Filter; brightness: number; contrast: number };
 /** Line bounds are fractions of the corrected, rotated image, measured from the top left. */
-export type OcrLine = { text: string; x: number; y: number; width: number; height: number };
+export type OcrLine = {
+  text: string; x: number; y: number; width: number; height: number;
+  /** Original engine score from 0 to 100. Older scans may not include a score. */
+  confidence?: number;
+};
 export type ScanSource = { original: Blob; edits: ScanEdits; lines?: readonly OcrLine[] };
 export type ScanSample = { preview: Blob; thumb: Blob; quad: Quad | null };
 export type ScanOptions = {

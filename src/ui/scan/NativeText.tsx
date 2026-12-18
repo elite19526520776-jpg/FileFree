@@ -4,37 +4,13 @@ import { printBytes } from '../../i18n';
 import type { Translate } from '../../i18n';
 import { nativePlatform } from '../../native/platform';
 import type { OcrLanguage } from '../../ocr';
-import { runJob } from '../../work/run';
+import { openRecognizer } from '../../work/recognize';
+import { useResources, refreshResources } from './useResources';
 import { download } from '../files';
+import Proofread, { canReview } from './Proofread';
 import type { StudioPage, Transcript } from './types';
 
-type Session = Awaited<ReturnType<typeof import('../../ocr').createOcrSession>>;
-type Resources = { language: OcrLanguage; downloadBytes: number; cachedBytes: number };
-const resourcesChanged = 'filefree:ocr-changed';
-
-function useResources(language: OcrLanguage, vision: boolean) {
-  const [resources, setResources] = useState<Resources>();
-  const [failed, setFailed] = useState(false);
-  const [revision, setRevision] = useState(0);
-  useEffect(() => {
-    if (vision) return;
-    let current = true;
-    const refresh = () => {
-      setResources(undefined);
-      setFailed(false);
-      setRevision(value => value + 1);
-    };
-    window.addEventListener(resourcesChanged, refresh);
-    void import('../../ocr').then(module => module.getOcrStatus(language)).then(status => {
-      if (current) { setResources({ language, ...status }); setFailed(false); }
-    }).catch(() => { if (current) setFailed(true); });
-    return () => { current = false; window.removeEventListener(resourcesChanged, refresh); };
-  }, [language, revision, vision]);
-  return { status: resources?.language === language ? resources : undefined, failed };
-}
-
-function refreshResources() { window.dispatchEvent(new Event(resourcesChanged)); }
-
+type Session = Awaited<ReturnType<typeof openRecognizer>>;
 export default function NativeText({ pages, t, batch, disabled, onBusy, update }: {
   pages: StudioPage[]; t: Translate; batch?: boolean; disabled?: boolean;
   onBusy: (value: boolean) => void; update: (id: number, result: Transcript) => void;
@@ -52,6 +28,7 @@ export default function NativeText({ pages, t, batch, disabled, onBusy, update }
   const [message, setMessage] = useState<'scanOcrError' | 'scanOcrCopied' | 'cancelled' | 'scanOcrCopyError' |
     'scanOcrRemoved' | 'scanOcrUnavailable'>();
   const [failed, setFailed] = useState<number[]>([]);
+  const [reviewId, setReviewId] = useState<number>();
   useEffect(() => () => { active.current?.abort(); active.current = null; }, []);
 
   const results = pages.map(page => page.transcript?.edits === page.edits ? page.transcript.text : undefined);
@@ -85,27 +62,13 @@ export default function NativeText({ pages, t, batch, disabled, onBusy, update }
     setPercent(0);
     let session: Session | undefined;
     try {
-      const native = vision ? await import('../../native/mobile') : undefined;
-      if (!native) {
-        const { createOcrSession, getOcrStatus } = await import('../../ocr');
-        // Another tab may have cleared a language since the button was drawn.
-        if ((await getOcrStatus(language)).downloadBytes > downloadBytes) return;
-        signal.throwIfAborted();
-        session = await createOcrSession(language, signal, value => setPercent(Math.round(value * 100)));
-        setPreparing(false);
-      }
+      session = await openRecognizer(language, downloadBytes, signal, value => setPercent(Math.round(value * 100)));
+      setPreparing(false);
       for (const [index, { id, original, edits }] of pending.entries()) {
         signal.throwIfAborted();
         setPercent(0);
         try {
-          const [image] = await runJob({ kind: 'scanExport', pages: [{ original, edits }],
-            options: { format: 'image/jpeg', paper: 'original', quality: .95 } }, signal);
-          signal.throwIfAborted();
-          if (!image) throw new Error();
-          const lines = native ? await native.recognizeNative(image.blob,
-            language === 'mixed' ? ['zh-Hans', 'zh-Hant', 'en-US'] : [language], signal) :
-            await session!.recognize(image.blob);
-          signal.throwIfAborted();
+          const lines = await session.read({ original, edits });
           update(id, { edits, lines, text: lines.map(line => line.text).join('\n') });
         } catch {
           signal.throwIfAborted();
@@ -168,6 +131,8 @@ export default function NativeText({ pages, t, batch, disabled, onBusy, update }
     {message && <p className="hint" role="status">{t(message)}</p>}
     {pages.map(({ id, edits }, index) => {
       const text = results[index];
+      const page = pages[index]!;
+      const lines = page.transcript?.lines;
       const label = batch ? t('page') + ' ' + (index + 1) + ' · ' : '';
       return <div key={id}>
         {failed.includes(id) && <p className="warning" role="alert">{label}{t('scanOcrError')}</p>}
@@ -178,6 +143,17 @@ export default function NativeText({ pages, t, batch, disabled, onBusy, update }
               setMessage(undefined);
               update(id, { edits, text: event.target.value, lines: pages[index]?.transcript?.lines });
             }} /></label>
+          {canReview(text, lines) && <>
+            <button type="button" className="text-button" disabled={busy || disabled}
+              onClick={() => { onBusy(true); setReviewId(id); }}>{label}{t('proofTitle')}</button>
+            {reviewId === id && <Proofread page={page} text={text} lines={lines} t={t}
+              close={() => { setReviewId(undefined); onBusy(false); }} save={value => {
+                setMessage(undefined);
+                update(id, { edits, text: value, lines });
+                setReviewId(undefined);
+                onBusy(false);
+              }} />}
+          </>}
         </>}
       </div>;
     })}

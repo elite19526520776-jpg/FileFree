@@ -5,7 +5,7 @@ import { safeName, archiveNames } from '../core/names';
 import { checkScanBatch, scanLimits } from '../core/scan/scan';
 
 type VisionLanguage = 'en-US' | 'zh-Hans' | 'zh-Hant';
-type VisionLine = { text: string; x: number; y: number; width: number; height: number };
+type VisionLine = { text: string; x: number; y: number; width: number; height: number; confidence?: number };
 interface VisionPlugin {
   scan(): Promise<{ id?: string; pages: { path: string; bytes: number }[] }>;
   discard(options: { id: string }): Promise<void>;

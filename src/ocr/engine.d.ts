@@ -4,6 +4,7 @@ declare module 'tesseract.js-core/tesseract-core-lstm.js' {
     Next(level: number): boolean;
     Empty(level: number): boolean;
     GetUTF8Text(level: number): string;
+    Confidence(level: number): number;
     getBoundingBox(level: number): { x0: number; y0: number; x1: number; y1: number };
   }
   export interface Engine {
