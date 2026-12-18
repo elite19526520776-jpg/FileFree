@@ -2,7 +2,7 @@
 
 [Open FileFree online](https://elite19526520776-jpg.github.io/FileFree/)
 
-[简体中文](README.zh-CN.md) · v0.5.0 · MIT
+[简体中文](README.zh-CN.md) · v0.6.0 · MIT
 
 FileFree is a free, open-source browser toolbox for everyday image and PDF work. It runs without an account, backend, server database, paid API, or API key.
 
@@ -34,6 +34,25 @@ Leave **Pages to export** empty for the full scan, or enter an order such as `3,
 2. Adjust the corners, rotation and lighting. For ID copies, select exactly two sides for a single A4 PDF. The optional purpose watermark is flattened into this export. Originals in the library remain unmarked.
 3. Run OCR on one page in the editor or on all remaining pages. Choose English, Simplified Chinese, Traditional Chinese or mixed text. On the web, the first recognition button shows the download size before fetching the engine and language files from this site (4.5–9.2 MB). Reuse them offline or remove them under **OCR resources**. Cancellation keeps completed pages.
 4. Review the text. Copy it or export UTF-8 TXT in page order. Image changes clear that page’s text. Keep the same line count when correcting text for **Searchable PDF**. It places an invisible layer over the scan using detected line boxes. The first web export loads a 3.14 MB font and helper code. Try a searchable export online before going offline. Accuracy, unusual characters and complex layouts need manual review. Text edits leave the visible pixels unchanged.
+
+### Quick workflows
+
+Add or reopen scans, check their crops, choose pages in **Pages to export**, then open **Quick workflows**. The dialog shows the export order. Leave the range empty for all pages. The workflow creates a separate result without changing edits or transcripts in the workspace.
+
+| Starting point | Output |
+| --- | --- |
+| HD worksheet | Shadow reduction and A4 PDF at 95% JPEG quality |
+| Searchable contract | A4 PDF with a text layer. Keep page edits to reuse corrected text and recognize missing pages only. |
+| 200 KB photos | One JPG per page with an adjustable target. Results show missed targets and offer ZIP download. |
+| Watermarked ID | Exactly two sides on one A4 sheet. Enter the purpose for each document. |
+
+Adjust the filter, format, paper, quality, size target or recognition language. Switching filters in a searchable workflow runs fresh OCR on all selected pages. To review before exporting, use **Document text** first and keep the page edits in the workflow. Your first web recognition asks before downloading the engine and models.
+
+Use **Save preset** to store up to 16 named configurations on the device. Use a neutral name. Presets omit document files, text, output names, page ranges and watermark content. Select a saved preset to reuse or delete it. Built-in workflows remain available if local storage is disabled.
+
+### Review recognized lines
+
+Choose **Review lines** under a recognized page. Tap the scan or use the arrow buttons to compare the enlarged image with each line. Jump to scores below 80 when available. Scores come from the original recognition engine and can differ across platforms. They do not measure the accuracy of your edits. Apply corrections to update TXT and the searchable layer. Cancel to discard changes. The review needs line positions and matching line counts, up to 1,024 lines per page.
 
 ### Keep a local copy
 
@@ -72,7 +91,7 @@ The Pages workflow supplies the repository link and base path automatically. For
 
 ## Privacy and limits
 
-The website keeps documents in memory unless you save a copy. Cache Storage holds app assets and optional OCR resources, and local storage holds only language and theme preferences. Mobile clients temporarily stage files in private app storage for system capture, recognition, saving and sharing. FileFree has no telemetry, upload endpoints, ads, or externally hosted fonts. The static hosting provider may log ordinary asset requests.
+The website keeps documents in memory unless you save a copy. Cache Storage holds app assets and optional OCR resources, and local storage holds language, theme and explicitly saved workflow presets. Mobile clients temporarily stage files in private app storage for system capture, recognition, saving and sharing. FileFree has no telemetry, upload endpoints, ads, or externally hosted fonts. The static hosting provider may log ordinary asset requests.
 
 - Browsers with Worker, OffscreenCanvas and createImageBitmap use the image worker. If those image capabilities fail, a local HTML Canvas fallback supports up to 16 megapixels. Service workers require HTTPS or localhost, and the browser can clear their cache.
 - Image limits are 24 MiB, 8,192 pixels per edge and 24 megapixels. PDF limits are 32 MiB per input and 300 pages per input or merged result. A batch supports 24 files and 80 MiB of input. Generated payloads are bounded. Individual limits can still exceed an older device's memory budget.
@@ -97,6 +116,8 @@ console.assert(result.targetMet === (result.blob.size <= 200_000));
 
 const merged = await mergePdfs([firstPdfBlob, secondPdfBlob]);
 ```
+
+To integrate a preset, pass ordered, validated scan sources to `planWorkflow(sources, templates.flowStudy)` from the core. Feed its `pages` and `options` to `exportScans`. For workflows requiring OCR or ID layout, see [the orchestration adapter](src/work/workflow.ts) and its explicit resource consent check.
 
 For CPU-heavy work, call the core from your own module worker. Reuse the [worker adapter](src/work/run.ts) if your bundler supports Vite's Worker URL syntax. The core is source-integrable and is not published to npm.
 

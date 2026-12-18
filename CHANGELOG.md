@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.0
+
+- Added Quick workflows for HD worksheets, searchable contracts, targeted JPG batches and watermarked two-sided ID sheets. Jobs respect selected page order and preserve workspace edits.
+- Save up to 16 named presets on the device. Files, transcripts, page numbers, output names and watermarks stay out of saved settings. Built-ins work without persistent storage.
+- Compare recognized lines with a magnified crop, jump to low-confidence lines and correct the text before TXT or searchable PDF export. The original image stays unchanged.
+- Reuse reviewed text in searchable workflows and recognize only missing pages. A filter override runs a fresh OCR pass for that export. The web app shows the required download size first.
+- Added tests for real Chinese OCR and searchable PDF round trips, cancellation, offline presets, local storage limits, ordered ZIP output and simulated mobile layouts. No new runtime dependencies.
+
 ## 0.5.0
 
 - Turn photos and selected PDF pages into searchable PDFs. The new text layer uses OCR line positions and an embedded font subset. Correct text without changing the visible scan.

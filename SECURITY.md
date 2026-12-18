@@ -18,6 +18,8 @@ The scanner requests camera access only after the user actively starts it, reque
 
 Browser sessions normally hold files in memory. Explicitly saved copies in IndexedDB include original image data, possible EXIF, edit parameters and current OCR text. They are unencrypted. Use a dedicated origin and a trusted browser profile. Paths on a shared origin are not a security boundary. Cropping, correcting OCR text or applying a watermark to an export does not remove information from saved originals. Searchable PDFs include an invisible, extractable text layer. Review both layers before sharing.
 
+Preset names and settings use unencrypted local storage. Avoid sensitive names. The preset serializer allowlists output, filter, paper, language, quality and target size. It omits source files, OCR text, watermark content and export names. Saved presets and saved scans have separate deletion controls.
+
 Web OCR downloads static engine and language files from the same site after consent and verifies their hashes against the build manifest. Clearing those resources leaves the library intact. Browser caches, site data and local copies may be lost.
 
 Native builds use app-private temporary storage for handoff to the web UI, iOS OCR, system export and explicit sharing. Cache cleanup runs after use or on a later app start; system file providers and recipients retain the copies the user exports. The static host still receives ordinary HTTP asset requests and may log their connection metadata. Always serve the production build over HTTPS outside localhost. For hosts that support HTTP response headers, also set a Content Security Policy header with `frame-ancestors 'none'`.
