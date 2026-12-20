@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { cleanPresets, planWorkflow, templates, validWorkflow } from '../../src/core/scan/workflow';
+import type { Preset } from '../../src/core/scan/workflow';
 import { fullQuad } from '../../src/core/scan/geometry';
+import { exportPresetBundle, importPresetBundle } from '../../src/core/scan/workflow-backup';
 import type { ScanSource } from '../../src/core/scan/scan';
 
 const page: ScanSource = {
@@ -48,5 +50,21 @@ describe('workflow plans', () => {
       { targetKB: 10.5 }, { language: 'unknown' }, { filter: 'bad' }, { quality: 101 }]) {
       expect(validWorkflow({ ...preset.settings, ...patch })).toBe(false);
     }
+  });
+
+  it('round-trips portable presets without private document data', async () => {
+    const blob = exportPresetBundle([{ ...preset, privateText: 'secret' } as Preset & { privateText: string }]);
+    const json = await blob.text();
+    expect(json).toContain('filefree-workflow-presets');
+    expect(json).not.toContain('secret');
+    expect(importPresetBundle(json)).toEqual([preset]);
+    expect(() => importPresetBundle(json, [preset])).toThrow('settings');
+  });
+
+  it('rejects malformed, oversized and over-capacity bundles', async () => {
+    expect(() => importPresetBundle('{"format":"other","version":1,"presets":[]}')).toThrow('settings');
+    expect(() => importPresetBundle('x'.repeat(128 * 1024 + 1))).toThrow('settings');
+    const bundle = await exportPresetBundle(Array.from({ length: 16 }, (_, i) => ({ name: `Preset ${i}`, settings: preset.settings }))).text();
+    expect(() => importPresetBundle(bundle, [preset])).toThrow('settings');
   });
 });

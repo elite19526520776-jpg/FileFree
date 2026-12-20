@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { unzipSync } from 'fflate';
 import { PDFDocument } from 'pdf-lib';
-import { output, photo } from './fixtures';
+import { downloaded, output, photo } from './fixtures';
 
 async function open(page: Page) {
   await page.getByRole('button', { name: 'Quick workflows' }).first().click();
@@ -106,6 +106,29 @@ test('exports ordered photo ZIP and rejects invalid targets on a narrow viewport
   const [first, second] = files.map(bytes => imageInfo(Uint8Array.from(bytes).buffer));
   expect(first!.height).toBeGreaterThan(first!.width);
   expect(second!.width).toBeGreaterThan(second!.height);
+});
+
+test('exports and imports a portable preset backup without document data', async ({ page }) => {
+  await page.goto('tools/scan/');
+  const dialog = await open(page);
+  await dialog.getByLabel('PDF paper size').selectOption('a5');
+  await dialog.getByRole('button', { name: 'Save preset' }).click();
+  await dialog.getByLabel('Preset name').fill('Portable notes');
+  await dialog.getByRole('button', { name: 'Save preset' }).click();
+  await expect(dialog.getByText('Preset saved.')).toBeVisible();
+  const pending = page.waitForEvent('download');
+  await dialog.getByRole('button', { name: 'Export presets' }).click();
+  const bytes = await downloaded(await pending);
+  const json = bytes.toString('utf8');
+  expect(json).toContain('Portable notes');
+  expect(json).not.toMatch(/watermark|private|sensitive|transcript/i);
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  const fresh = await open(page);
+  await fresh.locator('input[type=file]').setInputFiles({ name: 'presets.json', mimeType: 'application/json', buffer: bytes });
+  await expect(fresh.getByText('Presets imported.')).toBeVisible();
+  await fresh.getByLabel('My presets').selectOption('Portable notes');
+  await expect(fresh.getByLabel('PDF paper size')).toHaveValue('a5');
 });
 
 test('requires a fresh purpose and excludes ID data and output names from storage', async ({ page }) => {

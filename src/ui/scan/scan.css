@@ -4,6 +4,8 @@
 .flow-tiles button[aria-pressed=true] { background: var(--hero); color: var(--green); border-color: var(--green); }
 .flow-tiles button:hover:enabled { border-color: var(--green); }
 .flow-custom, .flow-save, .flow-plan, .flow-actions { display: flex; align-items: center; gap: 8px; }
+.flow-backup { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 8px 0 14px; padding: 8px 10px; border: 1px dashed var(--line); border-radius: 9px; }
+.flow-backup .hint { display: inline-flex; align-items: center; gap: 4px; margin: 0; }
 .flow-custom label { min-width: 0; flex: 1; }
 .flow-settings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 14px; }
 .flow-settings label, .flow-settings select { min-width: 0; }

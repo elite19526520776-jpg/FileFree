@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, BookOpen, FileSearch, IdCard, Images, Play, Save, Trash2, X } from 'lucide-react';
+import { ArrowRight, BookOpen, Download, FileDown, FileSearch, IdCard, Images, Play, Save, Trash2, Upload, X } from 'lucide-react';
 import { filters } from '../../core/scan/enhance';
 import { cleanPresets, presetLimit, templates, validWorkflow } from '../../core/scan/workflow';
 import type { Preset, Workflow } from '../../core/scan/workflow';
+import { exportPresetBundle, importPresetBundle } from '../../core/scan/workflow-backup';
 import type { Key, Language, Translate } from '../../i18n';
 import { printBytes } from '../../i18n';
 import { nativePlatform } from '../../native/platform';
@@ -11,6 +12,7 @@ import { useJob } from '../useJob';
 import { positionedText } from './transcript';
 import type { StudioPage } from './types';
 import { refreshResources, useResources } from './useResources';
+import { download } from '../files';
 
 const storageKey = 'filefree-workflows:v1:' + import.meta.env.BASE_URL;
 const icons = { flowStudy: BookOpen, flowContract: FileSearch, flowPhoto: Images, flowCard: IdCard };
@@ -32,6 +34,7 @@ type Props = {
 
 export default function WorkflowDialog({ t, language, pages, order, total, protectCard, watermark, close, complete }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const importInput = useRef<HTMLInputElement>(null);
   const runner = useJob();
   const [presets, setPresets] = useState(readPresets);
   const [builtinKey, setBuiltinKey] = useState<keyof typeof templates>(protectCard ? 'flowCard' : 'flowStudy');
@@ -106,6 +109,22 @@ export default function WorkflowDialog({ t, language, pages, order, total, prote
     } catch { setError('flowStorage'); }
   }
 
+  function exportPresets() {
+    if (!presets?.length) return;
+    try { download('filefree-workflow-presets.json', exportPresetBundle(presets)); setNotice('flowExported'); setError(undefined); }
+    catch { setError('flowBackupInvalid'); }
+  }
+
+  async function importPresets(file: File) {
+    try {
+      const next = importPresetBundle(await file.text(), presets ?? []);
+      if (next.length) localStorage.setItem(storageKey, JSON.stringify(next));
+      setPresets(next);
+      setNotice('flowImported'); setError(undefined);
+    } catch { setError('flowBackupInvalid'); setNotice(undefined); }
+    finally { if (importInput.current) importInput.current.value = ''; }
+  }
+
   async function run() {
     if (!canRun) return;
     reset();
@@ -142,6 +161,16 @@ export default function WorkflowDialog({ t, language, pages, order, total, prote
           {savedName && <button type="button" className="icon-button library-remove" aria-label={t('flowDelete')}
             onClick={() => { reset(); setAction('delete'); }}><Trash2 size={17} /></button>}
         </div>}
+        <div className="flow-backup">
+          <input ref={importInput} type="file" accept="application/json,.json" hidden onChange={event => {
+            const file = event.target.files?.[0]; if (file) void importPresets(file);
+          }} />
+          <button type="button" className="text-button" disabled={!!runner.busy || !presets}
+            onClick={() => importInput.current?.click()}><Upload size={16} />{t('flowImport')}</button>
+          <button type="button" className="text-button" disabled={!!runner.busy || !presets?.length}
+            onClick={exportPresets}><Download size={16} />{t('flowExport')}</button>
+          <span className="hint"><FileDown size={14} />{t('flowBackupHint')}</span>
+        </div>
         <div className="flow-settings">
           <label>{t('scanFilter')}<select value={filter} onChange={event => update({ filter: event.target.value as Workflow['filter'] })}>
             <option value="keep">{t('flowKeep')}</option>

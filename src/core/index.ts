@@ -6,5 +6,6 @@ export { imageInfo, readImage, readPdf, limits, type ImageFormat } from './valid
 export { zipFiles } from './names';
 export { FileFreeError, type ErrorCode } from './errors';
 export { planWorkflow, cleanPresets, templates, type Preset, type Workflow } from './scan/workflow';
+export { exportPresetBundle, importPresetBundle, workflowBundleFormat, workflowBundleVersion } from './scan/workflow-backup';
 export { checkScanBatch, exportScans, importScans, inspectScan, previewScan, scanLimits,
   type OcrLine, type ScanEdits, type ScanOptions, type ScanSource } from './scan/scan';
