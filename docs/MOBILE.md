@@ -10,7 +10,7 @@ Android 安装包内含 Tesseract、简体中文、繁体中文及英文语言�
 
 ## 快捷工作流与校对
 
-在扫描中心选页后打开「快捷工作流」，可将选定页合排为证件、输出为图片或制作普通及可搜索 PDF。预设仅保存名称和参数，不包含文件、用途水印或识别内容。卸载可能清除预设。iOS 的逐行校对显示 Vision 首选识别结果的评分，Android 使用 Tesseract 行评分。低于 80 分时可跳转复核。分数仅供校对参考。
+在扫描中心选页后打开「快捷工作流」，可将选定页合排为证件、输出为图片或制作普通及可搜索 PDF。预设仅保存名称和参数，不包含文件、用途水印或识别内容。可在快捷工作流中导出或导入带版本号的 JSON 预设备份，导入会拒绝重复名称并限制文件大小。卸载可能清除预设。iOS 的逐行校对显示 Vision 首选识别结果的评分，Android 使用 Tesseract 行评分。低于 80 分时可跳转复核。分数仅供校对参考。
 
 ## 获取和校验安装包
 
@@ -26,7 +26,7 @@ shasum -a 256 -c SHA256SUMS.txt
 ```
 
 ```powershell
-Get-FileHash .\FileFree-v0.6.0-ios-arm64-unsigned.ipa -Algorithm SHA256
+Get-FileHash .\FileFree-v0.7.0-ios-arm64-unsigned.ipa -Algorithm SHA256
 Get-Content .\SHA256SUMS.txt
 ```
 

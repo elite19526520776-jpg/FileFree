@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.0
+
+- Added portable workflow preset backup and restore. The versioned JSON format contains validated names and settings only, stays under a 128 KiB import limit and merges without overwriting local presets.
+- Added browser coverage for backup round trips, duplicate protection and private-data exclusion on desktop, mobile Chromium and iPhone WebKit profiles.
+- Updated the web and native package version to 0.7.0 and documented the backup privacy boundary.
+
 ## 0.6.0
 
 - Added Quick workflows for HD worksheets, searchable contracts, targeted JPG batches and watermarked two-sided ID sheets. Jobs respect selected page order and preserve workspace edits.

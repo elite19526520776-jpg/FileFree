@@ -18,7 +18,7 @@ The scanner requests camera access only after the user actively starts it, reque
 
 Browser sessions normally hold files in memory. Explicitly saved copies in IndexedDB include original image data, possible EXIF, edit parameters and current OCR text. They are unencrypted. Use a dedicated origin and a trusted browser profile. Paths on a shared origin are not a security boundary. Cropping, correcting OCR text or applying a watermark to an export does not remove information from saved originals. Searchable PDFs include an invisible, extractable text layer. Review both layers before sharing.
 
-Preset names and settings use unencrypted local storage. Avoid sensitive names. The preset serializer allowlists output, filter, paper, language, quality and target size. It omits source files, OCR text, watermark content and export names. Saved presets and saved scans have separate deletion controls.
+Preset names and settings use unencrypted local storage. Avoid sensitive names. The preset serializer allowlists output, filter, paper, language, quality and target size. It omits source files, OCR text, watermark content and export names. Saved presets and saved scans have separate deletion controls. Preset backup files contain only validated settings in a versioned JSON envelope. Imports enforce a 128 KiB limit, reject malformed bundles and duplicate names, and never execute imported content.
 
 Web OCR downloads static engine and language files from the same site after consent and verifies their hashes against the build manifest. Clearing those resources leaves the library intact. Browser caches, site data and local copies may be lost.
 

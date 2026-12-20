@@ -1,5 +1,9 @@
 # Roadmap
 
+## v0.7.0
+
+Workflow preset backup and restore is available in the Scan workflow dialog. Backups are local JSON files with validated settings only. Import is bounded and refuses malformed or duplicate entries.
+
 ## v0.6.0
 
 FileFree Scan now includes local export workflows, reusable presets and line-by-line OCR review alongside the on-device library.

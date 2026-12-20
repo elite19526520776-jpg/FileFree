@@ -2,7 +2,7 @@
 
 [Open FileFree online](https://elite19526520776-jpg.github.io/FileFree/)
 
-[简体中文](README.zh-CN.md) · v0.6.0 · MIT
+[简体中文](README.zh-CN.md) · v0.7.0 · MIT
 
 FileFree is a free, open-source browser toolbox for everyday image and PDF work. It runs without an account, backend, server database, paid API, or API key.
 
@@ -48,7 +48,7 @@ Add or reopen scans, check their crops, choose pages in **Pages to export**, the
 
 Adjust the filter, format, paper, quality, size target or recognition language. Switching filters in a searchable workflow runs fresh OCR on all selected pages. To review before exporting, use **Document text** first and keep the page edits in the workflow. Your first web recognition asks before downloading the engine and models.
 
-Use **Save preset** to store up to 16 named configurations on the device. Use a neutral name. Presets omit document files, text, output names, page ranges and watermark content. Select a saved preset to reuse or delete it. Built-in workflows remain available if local storage is disabled.
+Use **Save preset** to store up to 16 named configurations on the device. Use a neutral name. Presets omit document files, text, output names, page ranges and watermark content. Select a saved preset to reuse or delete it. Export a versioned JSON backup or import one from another device. Backups contain validated names and settings only, never files, text, page ranges or watermarks. Imports merge without overwriting a local preset. Built-in workflows remain available if local storage is disabled.
 
 ### Review recognized lines
 
